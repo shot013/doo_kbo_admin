@@ -25,12 +25,19 @@ registerMocks({
           maxMs: 1820,
         },
       },
+      app: { todayUserCount: 312, yesterdayUserCount: 289, errorCount: 184 },
       recentErrors: [
         {
           source: 'server',
           occurredAt: minutesAgo(8),
           title: 'GET /games/:id/summary',
           message: '500 · QueryFailedError: canceling statement due to statement timeout',
+        },
+        {
+          source: 'app',
+          occurredAt: minutesAgo(41),
+          title: 'api_error · gameSummary',
+          message: 'connectionTimeout',
         },
         {
           source: 'scrape',

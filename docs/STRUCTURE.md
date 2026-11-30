@@ -30,7 +30,7 @@ flowchart TB
     server["server<br/>API 호출, 오류"]
     scrape["scrape<br/>모듈별 현황, 오류"]
     db["db<br/>쿼리별 호출, 응답속도"]
-    appf["app<br/>3단계 시안"]
+    appf["app<br/>앱 지표 4개 탭"]
   end
   subgraph shared["shared/ (공통)"]
     direction LR
@@ -114,6 +114,17 @@ sequenceDiagram
 DB 화면도 같은 흐름이다. 쿼리별 현황(`/admin/db/queries`)을 정렬 기준(전체 시간, 호출, 평균, 최대)과 함께 받아 표를 그리고, 행을 고르면 그 쿼리의 추이(`/admin/db/timeseries?queryId=`)를 따로 받아 차트를 그린다. 서버는 Postgres의 pg_stat_statements를 매시 정각에 읽어 1시간 단위로 쌓아 둔 값을 내려주고, 수집이 아직 꺼져 있으면(`enabled: false`) 화면은 "수집 준비 중" 안내를 보인다.
 
 기간(오늘, 7일, 30일, 직접 선택)은 `usePeriod()` 한곳에서 정해 모든 화면이 같이 쓴다. 서버와는 UTC 시각으로 주고받고 화면에는 한국 시간으로 보인다. 새로고침 버튼은 기간 끝을 지금으로 다시 잡아 모든 조회를 새로 한다.
+
+### 앱 지표 흐름
+
+```mermaid
+flowchart LR
+  phone["앱 2.0.1~<br/>시작, 화면, 액션, 오류 이벤트"] -->|"POST /app-events 묶음 전송"| srv["서버<br/>원본 90일 + 1시간·하루 집계"]
+  page["앱 화면<br/>기간 + 앱 버전·플랫폼 필터"] -->|"GET /admin/app/*"| srv
+  ov["개요<br/>오늘 사용자, 앱 오류"] -->|"GET /admin/overview"| srv
+```
+
+앱이 모아 보낸 이벤트를 서버가 집계해 두고, 관리자 웹의 앱 화면은 집계 결과만 읽는다. 앱 화면은 위쪽에서 고른 앱 버전과 플랫폼을 네 탭(사용자 시작, 페이지 진입, 유저 액션, 오류)의 모든 조회에 함께 붙인다. 라우트 이름과 이벤트 이름은 `features/app/display.ts`에서 한국어 이름으로 바꿔 보인다. 서버 명세는 지라 KAN-43 댓글에 있다.
 
 ## 5. 예시 데이터 모드
 

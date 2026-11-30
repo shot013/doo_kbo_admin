@@ -13,12 +13,25 @@ import { QueryState } from '../../shared/layout/QueryState';
 import { STAGE_ENABLED } from '../../shared/layout/stages';
 import { usePeriod } from '../../shared/period/PeriodContext';
 import { useOverview } from './api';
+import { dayOverDay } from './dayOverDay';
 import type { RecentError } from './types';
 
 const SOURCE_TAG = {
   server: { color: 'red', text: '서버' },
   scrape: { color: 'orange', text: '스크래핑' },
+  app: { color: 'blue', text: '앱' },
 };
+
+function DayOverDayTag({ rate }: { rate: number | null }) {
+  if (rate === null) return <Tag>어제 데이터 없음</Tag>;
+  const pct = Math.round(rate * 100);
+  return (
+    <Tag color={pct >= 0 ? 'success' : 'warning'}>
+      어제보다 {pct >= 0 ? '+' : ''}
+      {pct}%
+    </Tag>
+  );
+}
 
 export default function OverviewPage() {
   const { period } = usePeriod();
@@ -71,16 +84,28 @@ export default function OverviewPage() {
                 </Card>
               </Col>
             )}
-            {STAGE_ENABLED.app && (
+            {STAGE_ENABLED.app && d.app && (
               <Col xs={12} lg={6}>
                 <Card>
-                  <Statistic title="오늘 사용자 수" value={312} />
-                  <Tag color="success">어제보다 +8%</Tag>
+                  <Statistic title="오늘 사용자 수" value={formatCount(d.app.todayUserCount)} />
+                  <DayOverDayTag
+                    rate={dayOverDay(d.app.todayUserCount, d.app.yesterdayUserCount)}
+                  />
+                </Card>
+              </Col>
+            )}
+            {STAGE_ENABLED.app && d.app && (
+              <Col xs={12} lg={6}>
+                <Card>
+                  <Statistic title="앱 오류" value={formatCount(d.app.errorCount)} />
                 </Card>
               </Col>
             )}
           </Row>
-          <Card title="최근 오류" extra="서버 · 스크래핑">
+          <Card
+            title="최근 오류"
+            extra={STAGE_ENABLED.app ? '서버 · 스크래핑 · 앱' : '서버 · 스크래핑'}
+          >
             <Table
               size="middle"
               rowKey={(r) => `${r.source}-${r.occurredAt}`}

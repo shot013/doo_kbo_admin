@@ -15,11 +15,12 @@ export interface Overview {
     avgMs: number | null;
     slowestQuery: { queryId: string; query: string; maxMs: number | null } | null;
   };
+  app?: { todayUserCount: number; yesterdayUserCount: number; errorCount: number };
   recentErrors: RecentError[];
 }
 
 export interface RecentError {
-  source: 'server' | 'scrape';
+  source: 'server' | 'scrape' | 'app';
   occurredAt: string;
   title: string;
   message: string;

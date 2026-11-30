@@ -4,3 +4,4 @@ import './features/overview/mock';
 import './features/server/mock';
 import './features/scrape/mock';
 import './features/db/mock';
+import './features/app/mock';
