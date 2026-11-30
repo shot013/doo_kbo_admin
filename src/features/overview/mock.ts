@@ -9,11 +9,11 @@ registerMocks({
       from,
       to,
       server: {
-        requestCount: 48213,
-        serverErrorCount: 153,
-        errorRate: 0.0032,
-        avgMs: 86,
-        p95Ms: 412,
+        requestCount: 912,
+        serverErrorCount: 2,
+        errorRate: 2 / 912,
+        avgMs: 72,
+        p95Ms: 291,
       },
       scrape: { runCount: 1264, failureCount: 59, successRate: 0.953 },
       db: {
@@ -30,7 +30,7 @@ registerMocks({
         {
           source: 'server',
           occurredAt: minutesAgo(8),
-          title: 'GET /games/:id/summary',
+          title: 'GET /game-summaries/:gameId',
           message: '500 · QueryFailedError: canceling statement due to statement timeout',
         },
         {
@@ -48,7 +48,7 @@ registerMocks({
         {
           source: 'server',
           occurredAt: minutesAgo(75),
-          title: 'GET /games/:id/summary',
+          title: 'GET /game-summaries/:gameId',
           message: '500 · QueryFailedError: canceling statement due to statement timeout',
         },
         {
