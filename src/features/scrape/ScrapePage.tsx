@@ -1,14 +1,6 @@
 import { Card, Col, Row, Select, Statistic, Table, Tabs, Tag, theme } from 'antd';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import type {
-  Paginated,
-  ScrapeError,
-  ScrapeSource,
-  ScrapeSourcesResponse,
-  ScrapeTimeseries,
-} from '../../shared/api/types';
-import { useApi } from '../../shared/api/useApi';
 import {
   formatCount,
   formatKst,
@@ -22,13 +14,12 @@ import { HealthTag } from '../../shared/layout/HealthTag';
 import { QueryState } from '../../shared/layout/QueryState';
 import { usePeriod } from '../../shared/period/PeriodContext';
 import { summarizeSources } from './summary';
+import { useScrapeErrors, useScrapeSources, useScrapeTimeseries } from './api';
+import type { ScrapeError, ScrapeSource } from './types';
 
 function SourcesTab() {
   const { period } = usePeriod();
-  const q = useApi<ScrapeSourcesResponse>('/admin/scrape/sources', {
-    from: period.from,
-    to: period.to,
-  });
+  const q = useScrapeSources({ from: period.from, to: period.to });
   return (
     <QueryState query={q} isEmpty={(d) => d.items.length === 0}>
       {(d) => {
@@ -112,9 +103,9 @@ function ErrorTab() {
   const [source, setSource] = useState<string | undefined>();
   const [page, setPage] = useState(1);
   const range = { from: period.from, to: period.to };
-  const series = useApi<ScrapeTimeseries>('/admin/scrape/timeseries', { ...range, interval });
-  const sources = useApi<ScrapeSourcesResponse>('/admin/scrape/sources', range);
-  const errors = useApi<Paginated<ScrapeError>>('/admin/scrape/errors', {
+  const series = useScrapeTimeseries({ ...range, interval });
+  const sources = useScrapeSources(range);
+  const errors = useScrapeErrors({
     ...range,
     sourceName: source,
     page,

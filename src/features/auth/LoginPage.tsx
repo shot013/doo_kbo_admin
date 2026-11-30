@@ -2,7 +2,7 @@ import { LockOutlined, UserOutlined } from '@ant-design/icons';
 import { Alert, Button, Card, Form, Input, Typography, theme } from 'antd';
 import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from './AuthContext';
+import { useAuth } from '../../shared/auth/AuthContext';
 import { loginErrorMessage } from './loginError';
 
 interface LoginForm {
@@ -26,7 +26,7 @@ export default function LoginPage() {
     setError(null);
     try {
       await login(values.username, values.password);
-      navigate(from, { replace: true });
+      void navigate(from, { replace: true });
     } catch (e) {
       setError(loginErrorMessage(e));
     } finally {

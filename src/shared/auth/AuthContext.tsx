@@ -8,9 +8,9 @@ import {
   type ReactNode,
 } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { apiRequest, setUnauthorizedHandler } from '../../shared/api/client';
-import type { LoginResponse } from '../../shared/api/types';
-import { tokenStorage } from '../../shared/auth/tokenStorage';
+import { apiRequest, setUnauthorizedHandler } from '../api/client';
+import type { LoginResponse } from '../api/types';
+import { tokenStorage } from './tokenStorage';
 
 interface AuthValue {
   isLoggedIn: boolean;
@@ -27,7 +27,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(() => {
     tokenStorage.clear();
     setLoggedIn(false);
-    navigate('/login', { replace: true });
+    void navigate('/login', { replace: true });
   }, [navigate]);
 
   useEffect(() => setUnauthorizedHandler(logout), [logout]);

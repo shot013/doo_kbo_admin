@@ -1,6 +1,4 @@
 import { Card, Col, Row, Statistic, Table, Tag } from 'antd';
-import type { Overview } from '../../shared/api/types';
-import { useApi } from '../../shared/api/useApi';
 import {
   errorRateHealth,
   formatCount,
@@ -13,6 +11,8 @@ import { HealthTag } from '../../shared/layout/HealthTag';
 import { QueryState } from '../../shared/layout/QueryState';
 import { STAGE_ENABLED } from '../../shared/layout/stages';
 import { usePeriod } from '../../shared/period/PeriodContext';
+import { useOverview } from './api';
+import type { RecentError } from './types';
 
 const SOURCE_TAG = {
   server: { color: 'red', text: '서버' },
@@ -21,7 +21,7 @@ const SOURCE_TAG = {
 
 export default function OverviewPage() {
   const { period } = usePeriod();
-  const q = useApi<Overview>('/admin/overview', { from: period.from, to: period.to });
+  const q = useOverview({ from: period.from, to: period.to });
 
   return (
     <QueryState query={q}>
@@ -93,7 +93,7 @@ export default function OverviewPage() {
                   title: '영역',
                   dataIndex: 'source',
                   width: 100,
-                  render: (v: Overview['recentErrors'][number]['source']) => (
+                  render: (v: RecentError['source']) => (
                     <Tag color={SOURCE_TAG[v].color}>{SOURCE_TAG[v].text}</Tag>
                   ),
                 },

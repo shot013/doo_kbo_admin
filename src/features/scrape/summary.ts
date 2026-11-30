@@ -1,4 +1,4 @@
-import type { ScrapeSource } from '../../shared/api/types';
+import type { ScrapeSource } from './types';
 
 export function summarizeSources(items: ScrapeSource[]) {
   const runCount = items.reduce((s, i) => s + i.runCount, 0);

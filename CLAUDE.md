@@ -25,14 +25,21 @@ React + TypeScript + Vite, Ant Design, TanStack Query, React Router(해시 라�
 
 ```
 src/
-  shared/api/     # apiRequest(fetch, Bearer 토큰, 401 처리), 응답 타입
-  shared/auth/    # 토큰 저장
+  shared/api/      # apiRequest(fetch, Bearer 토큰, 401 처리), 공통 타입, 예시 데이터 등록
+  shared/auth/     # 토큰 저장, AuthContext, RequireAuth
   shared/layout/   # AppLayout(메뉴·기간·새로고침), QueryState, 차트
   shared/period/   # 조회 기간(오늘/7일/30일/직접 선택)
-  features/{name}/ # 화면 컴포넌트와 표시용 가공 함수
+  features/{name}/ # types.ts, api.ts(데이터 훅), mock.ts, 화면, 표시용 가공 함수
+  mocks.ts         # 예시 데이터 모드에서만 불러오는 기능별 mock 모음
 ```
 
-`VITE_USE_MOCK=true`면 `shared/api/mock.ts`의 예시 데이터로 전체 화면을 띄운다. 사람용 규약은 `CONTRIBUTING.md`.
+`VITE_USE_MOCK=true`면 기능별 `mock.ts`의 예시 데이터로 전체 화면을 띄운다. 사람용 규약은 `CONTRIBUTING.md`.
+
+## 작업 규칙
+
+- 완료 기준은 `npm run verify` 통과와, 화면이 바뀌었다면 `VITE_USE_MOCK=true`로 띄워 확인한 것이다.
+- 새 코드를 쓰기 전에 `src/shared`에 같은 일을 하는 것이 있는지 먼저 찾는다.
+- 라이브러리를 추가하면 이유를 `MEMORY.md` 결정 사항에 한 줄 남긴다.
 
 ## 키트와 다른 점
 

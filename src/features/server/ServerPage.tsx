@@ -13,15 +13,6 @@ import {
 } from 'antd';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import type {
-  EndpointStat,
-  EndpointsResponse,
-  Paginated,
-  ServerError,
-  ServerTimeseries,
-  StatusCodes,
-} from '../../shared/api/types';
-import { useApi } from '../../shared/api/useApi';
 import {
   errorRateHealth,
   formatCount,
@@ -35,14 +26,16 @@ import { HealthTag } from '../../shared/layout/HealthTag';
 import { QueryState } from '../../shared/layout/QueryState';
 import { usePeriod } from '../../shared/period/PeriodContext';
 import { statusGroup } from './statusGroup';
+import { useEndpoints, useServerErrors, useServerTimeseries, useStatusCodes } from './api';
+import type { EndpointStat, ServerError } from './types';
 
 function ApiTab() {
   const { period, interval } = usePeriod();
   const { token } = theme.useToken();
   const [selected, setSelected] = useState<EndpointStat | null>(null);
   const range = { from: period.from, to: period.to };
-  const endpoints = useApi<EndpointsResponse>('/admin/server/endpoints', range);
-  const series = useApi<ServerTimeseries>('/admin/server/timeseries', {
+  const endpoints = useEndpoints(range);
+  const series = useServerTimeseries({
     ...range,
     interval,
     method: selected?.method,
@@ -213,8 +206,8 @@ function ErrorTab() {
   const { token } = theme.useToken();
   const [page, setPage] = useState(1);
   const range = { from: period.from, to: period.to };
-  const codes = useApi<StatusCodes>('/admin/server/status-codes', { ...range, interval });
-  const errors = useApi<Paginated<ServerError>>('/admin/server/errors', {
+  const codes = useStatusCodes({ ...range, interval });
+  const errors = useServerErrors({
     ...range,
     page,
     limit: 20,

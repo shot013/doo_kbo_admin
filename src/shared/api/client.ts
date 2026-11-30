@@ -1,5 +1,5 @@
 import { tokenStorage } from '../auth/tokenStorage';
-import { mockRequest } from './mock';
+import { findMock } from './mockRegistry';
 
 export class ApiError extends Error {
   readonly status: number;
@@ -36,7 +36,7 @@ export function buildUrl(baseUrl: string, path: string, query?: RequestOptions['
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', query, body, baseUrl = import.meta.env.VITE_API_BASE_URL } = options;
-  if (import.meta.env.VITE_USE_MOCK === 'true') return mockRequest<T>(path, method, query, body);
+  if (import.meta.env.VITE_USE_MOCK === 'true') return mockResponse<T>(path, method, query, body);
   const headers: Record<string, string> = { Accept: 'application/json' };
   const token = tokenStorage.get();
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -65,4 +65,16 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     throw new ApiError(res.status, message);
   }
   return (await res.json()) as T;
+}
+
+async function mockResponse<T>(
+  path: string,
+  method: string,
+  query: RequestOptions['query'],
+  body: unknown,
+): Promise<T> {
+  await new Promise((r) => setTimeout(r, 150));
+  const handler = findMock(path);
+  if (!handler) throw new ApiError(404, `예시 데이터가 없는 경로예요: ${method} ${path}`);
+  return handler(query ?? {}, body) as T;
 }

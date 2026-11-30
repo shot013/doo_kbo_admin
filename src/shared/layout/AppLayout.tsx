@@ -10,7 +10,7 @@ import {
 import { Button, DatePicker, Layout, Menu, Segmented, Space, Tag, Typography, theme } from 'antd';
 import type { Dayjs } from 'dayjs';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../features/auth/AuthContext';
+import { useAuth } from '../auth/AuthContext';
 import { usePeriod } from '../period/PeriodContext';
 import type { PeriodPreset } from '../period/period';
 import { STAGE_ENABLED } from './stages';
@@ -55,7 +55,14 @@ export default function AppLayout() {
   return (
     <Layout style={{ minHeight: '100vh' }}>
       <Sider breakpoint="lg" collapsedWidth={0} width={208}>
-        <div style={{ color: '#fff', fontWeight: 600, fontSize: 16, padding: '20px 24px' }}>
+        <div
+          style={{
+            color: token.colorTextLightSolid,
+            fontWeight: 600,
+            fontSize: 16,
+            padding: '20px 24px',
+          }}
+        >
           두식 관리자
         </div>
         <Menu
@@ -63,7 +70,7 @@ export default function AppLayout() {
           mode="inline"
           selectedKeys={[selected]}
           items={items}
-          onClick={(e) => navigate(e.key)}
+          onClick={(e) => void navigate(e.key)}
         />
       </Sider>
       <Layout>

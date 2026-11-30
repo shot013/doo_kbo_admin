@@ -19,4 +19,4 @@ class RO {
   unobserve() {}
   disconnect() {}
 }
-globalThis.ResizeObserver = RO as unknown as typeof ResizeObserver;
+globalThis.ResizeObserver = RO;

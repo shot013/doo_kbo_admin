@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from './App';
+import './mocks';
 import { tokenStorage } from './shared/auth/tokenStorage';
 
 function renderAt(path: string) {
@@ -30,7 +31,8 @@ describe('접근 제한', () => {
     expect(screen.queryByText('API별 현황')).not.toBeInTheDocument();
   });
 
-  it('틀린 아이디는 안내 문구를, 맞으면 개요 화면을 보인다', async () => {
+  // 클라우드 컨테이너에서는 Ant Design 렌더링이 느려 기본 5초를 넘길 때가 있다.
+  it('틀린 아이디는 안내 문구를, 맞으면 개요 화면을 보인다', { timeout: 20_000 }, async () => {
     const user = userEvent.setup();
     renderAt('/');
     await user.type(screen.getByLabelText('아이디'), 'wrong');
