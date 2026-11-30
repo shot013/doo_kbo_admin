@@ -45,7 +45,7 @@ export default function OverviewPage() {
             <Col xs={12} lg={6}>
               <Card>
                 <Statistic
-                  title="API 요청 수"
+                  title="앱 API 요청 수"
                   value={d.server.requestCount}
                   formatter={(v) => formatCount(Number(v))}
                 />
@@ -53,7 +53,10 @@ export default function OverviewPage() {
             </Col>
             <Col xs={12} lg={6}>
               <Card>
-                <Statistic title="API 오류율(5xx)" value={formatPercent(d.server.errorRate, 2)} />
+                <Statistic
+                  title="앱 API 오류율(5xx)"
+                  value={formatPercent(d.server.errorRate, 2)}
+                />
                 <HealthTag health={errorRateHealth(d.server.errorRate)} />
               </Card>
             </Col>

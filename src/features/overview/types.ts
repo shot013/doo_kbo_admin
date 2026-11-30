@@ -1,6 +1,7 @@
 export interface Overview {
   from: string;
   to: string;
+  /** 앱 API만 센다(scope 생략 = app, 지라 KAN-72). */
   server: {
     requestCount: number;
     serverErrorCount: number;
