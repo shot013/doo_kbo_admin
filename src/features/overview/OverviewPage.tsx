@@ -7,6 +7,7 @@ import {
   formatPercent,
   successHealth,
 } from '../../shared/format/format';
+import { queryLabel } from '../../shared/format/sql';
 import { HealthTag } from '../../shared/layout/HealthTag';
 import { QueryState } from '../../shared/layout/QueryState';
 import { STAGE_ENABLED } from '../../shared/layout/stages';
@@ -57,11 +58,16 @@ export default function OverviewPage() {
                 />
               </Card>
             </Col>
-            {STAGE_ENABLED.db && (
+            {STAGE_ENABLED.db && d.db && (
               <Col xs={12} lg={6}>
                 <Card>
-                  <Statistic title="가장 느린 쿼리(최대)" value="1.8초" />
-                  <Tag color="warning">game_summaries 조회</Tag>
+                  <Statistic
+                    title="가장 느린 쿼리(최대)"
+                    value={formatMs(d.db.slowestQuery?.maxMs)}
+                  />
+                  {d.db.slowestQuery && (
+                    <Tag color="warning">{queryLabel(d.db.slowestQuery.query)}</Tag>
+                  )}
                 </Card>
               </Col>
             )}
