@@ -16,12 +16,19 @@ registerMocks({
         p95Ms: 412,
       },
       scrape: { runCount: 1264, failureCount: 59, successRate: 0.953 },
+      app: { todayUserCount: 312, yesterdayUserCount: 289, errorCount: 184 },
       recentErrors: [
         {
           source: 'server',
           occurredAt: minutesAgo(8),
           title: 'GET /games/:id/summary',
           message: '500 · QueryFailedError: canceling statement due to statement timeout',
+        },
+        {
+          source: 'app',
+          occurredAt: minutesAgo(41),
+          title: 'API_TIMEOUT · gameSummary',
+          message: 'GET /games/:id/summary 15초 초과',
         },
         {
           source: 'scrape',
