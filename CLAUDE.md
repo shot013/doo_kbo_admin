@@ -33,7 +33,7 @@ src/
   mocks.ts         # 예시 데이터 모드에서만 불러오는 기능별 mock 모음
 ```
 
-`VITE_USE_MOCK=true`면 기능별 `mock.ts`의 예시 데이터로 전체 화면을 띄운다. 사람용 규약은 `CONTRIBUTING.md`.
+`VITE_USE_MOCK=true`면 기능별 `mock.ts`의 예시 데이터로 전체 화면을 띄운다. 사람용 규약은 `CONTRIBUTING.md`, 구조도는 `docs/STRUCTURE.md`.
 
 ## 작업 규칙
 

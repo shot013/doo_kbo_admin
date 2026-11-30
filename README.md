@@ -8,4 +8,4 @@ npm install
 npm run dev
 ```
 
-개발 규칙은 `CLAUDE.md`, 배포는 `docs/DEPLOY.md`.
+개발 규칙은 `CLAUDE.md`, 구조도는 `docs/STRUCTURE.md`, 배포는 `docs/DEPLOY.md`.

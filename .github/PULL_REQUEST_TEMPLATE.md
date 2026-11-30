@@ -8,6 +8,7 @@
 
 - [ ] `npm run verify` (포맷 / 린트 / 테스트 / 빌드) 통과
 - [ ] 화면이 바뀌었다면 `VITE_USE_MOCK=true`로 띄워 브라우저에서 확인함
+- [ ] 구조가 바뀌었다면 `docs/STRUCTURE.md`도 고침 (해당 없으면 체크)
 - [ ] 서버 응답 형식을 바꿨다면 기능의 `types.ts`·`api.ts`·`mock.ts`를 함께 고침 (해당 없으면 체크)
 
 ## 관련 이슈
