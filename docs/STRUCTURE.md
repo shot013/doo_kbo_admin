@@ -1,0 +1,140 @@
+# 구조도
+
+관리자 웹(doo_kbo_admin)이 어떻게 생겼고 데이터가 어디로 흐르는지 그림으로 정리한 문서다. 구조가 바뀌는 PR에서 이 문서도 함께 고친다.
+
+## 1. 전체 구성
+
+```mermaid
+flowchart LR
+  admin["관리자 (브라우저)"] -->|"HTTPS"| pages["GitHub Pages<br/>관리자 웹 화면 파일"]
+  admin -->|"HTTPS, Bearer 토큰"| cf["CloudFront<br/>HTTPS 주소"]
+  cf -->|"HTTP 3651"| server["운영 서버 (EC2)<br/>doo_kbo_scraping_server"]
+  server --> db[("PostgreSQL<br/>지표 집계 테이블")]
+  oldapp["구버전 앱"] -->|"HTTP 3651 직접"| server
+  newapp["새 버전 앱 (2.0.1~)"] -->|"HTTPS"| cf
+```
+
+관리자 웹은 화면 파일만 GitHub Pages에서 받고, 데이터는 브라우저가 CloudFront를 거쳐 운영 서버의 `/admin/*` API에서 직접 받는다. 서버는 요청을 모아 DB에 집계해 두고, 관리자 웹은 그 집계만 읽는다.
+
+## 2. 폴더와 계층
+
+```mermaid
+flowchart TB
+  main["main.tsx<br/>시작점, 예시 데이터 모드면 mocks.ts 로드"] --> app["App.tsx<br/>테마, 쿼리 클라이언트, 라우트"]
+  app --> features
+  app --> shared
+  subgraph features["features/ (화면 단위)"]
+    direction LR
+    auth["auth<br/>로그인 화면"]
+    overview["overview<br/>개요"]
+    server["server<br/>API 호출, 오류"]
+    scrape["scrape<br/>모듈별 현황, 오류"]
+    db["db<br/>2단계 시안"]
+    appf["app<br/>3단계 시안"]
+  end
+  subgraph shared["shared/ (공통)"]
+    direction LR
+    api["api<br/>apiRequest, 공통 타입, 예시 데이터 등록"]
+    sauth["auth<br/>토큰, 로그인 상태, 접근 제한"]
+    layout["layout<br/>메뉴, 기간 바, 차트, 상태 표시"]
+    period["period<br/>조회 기간"]
+    format["format<br/>시각, 비율, 등급 표시"]
+  end
+  features --> shared
+```
+
+화면은 `features/`에 기능별로 두고, 여러 화면이 같이 쓰는 것은 `shared/`에 둔다. 화살표 방향으로만 가져다 쓸 수 있다. `shared`가 `features`를 쓰거나 기능끼리 서로 쓰면 린트가 막는다.
+
+기능 폴더 하나는 이렇게 생겼다.
+
+```mermaid
+flowchart LR
+  page["XxxPage.tsx<br/>화면"] --> hooks["api.ts<br/>쿼리 키와 데이터 훅"]
+  page --> helpers["가공 함수 (.ts)<br/>합계, 등급 등, 테스트 있음"]
+  hooks --> types["types.ts<br/>서버 응답 타입"]
+  hooks --> client["shared/api/client.ts<br/>apiRequest"]
+  mock["mock.ts<br/>예시 데이터"] --> types
+```
+
+화면은 자기 기능의 `api.ts` 훅만 부르고, 훅이 `apiRequest`로 서버를 호출한다. 응답 모양은 `types.ts`에 서버 명세(지라 KAN-40) 그대로 적는다.
+
+## 3. 로그인 흐름
+
+```mermaid
+sequenceDiagram
+  actor A as 관리자
+  participant L as 로그인 화면
+  participant C as apiRequest
+  participant S as 서버 /admin/auth/login
+  participant T as 토큰 저장소 (localStorage)
+  A->>L: 아이디, 비밀번호 입력
+  L->>C: POST /admin/auth/login
+  C->>S: 요청
+  alt 맞음
+    S-->>C: accessToken
+    C-->>L: 성공
+    L->>T: 토큰 저장
+    L->>A: 원래 가려던 화면으로 이동
+  else 틀림 (401) 또는 여러 번 틀림 (429)
+    S-->>C: 401 / 429
+    C-->>L: ApiError
+    L->>A: 안내 문구 표시
+  end
+```
+
+로그인하지 않은 상태로 지표 화면 주소를 열면 `RequireAuth`가 로그인 화면으로 보낸다. 로그인 뒤에는 처음 열려던 화면으로 돌아간다.
+
+## 4. 지표 조회 흐름
+
+```mermaid
+sequenceDiagram
+  actor A as 관리자
+  participant P as 화면 (예: 서버)
+  participant Q as 데이터 훅 (TanStack Query)
+  participant C as apiRequest
+  participant S as 서버 /admin/*
+  A->>P: 메뉴 선택, 기간 선택
+  P->>Q: useEndpoints({from, to})
+  Q->>C: 캐시에 없으면 요청
+  C->>S: GET + Authorization: Bearer 토큰
+  alt 성공
+    S-->>C: JSON
+    C-->>Q: 데이터
+    Q-->>P: 표와 차트 그리기
+  else 토큰 만료 (401)
+    S-->>C: 401
+    C->>C: 토큰 삭제
+    C-->>A: 로그인 화면으로 이동
+  else 그 밖의 오류
+    S-->>C: 4xx / 5xx
+    C-->>P: 오류 문구와 다시 시도 버튼
+  end
+```
+
+기간(오늘, 7일, 30일, 직접 선택)은 `usePeriod()` 한곳에서 정해 모든 화면이 같이 쓴다. 서버와는 UTC 시각으로 주고받고 화면에는 한국 시간으로 보인다. 새로고침 버튼은 기간 끝을 지금으로 다시 잡아 모든 조회를 새로 한다.
+
+## 5. 예시 데이터 모드
+
+```mermaid
+flowchart LR
+  env{"VITE_USE_MOCK=true?"}
+  env -->|"예"| mocks["mocks.ts가 기능별 mock.ts 등록"] --> reg["mockRegistry"]
+  env -->|"아니오"| real["운영 서버 호출"]
+  c["apiRequest"] --> env
+  reg -->|"경로별 예시 응답"| c
+```
+
+서버 없이 화면을 띄울 때 쓴다. 예시 데이터 코드는 이 모드에서만 불러오므로 운영 빌드에는 들어가지 않는다. 테스트 계정은 `test-admin` / `test1234`이고 운영 계정과는 상관없다.
+
+## 6. 빌드와 배포
+
+```mermaid
+flowchart LR
+  pr["기능 PR → develop"] --> ci["CI<br/>포맷 → 린트 → 테스트 → 빌드"]
+  ci -->|"스쿼시 머지"| dev["develop"]
+  dev --> rel["릴리스 PR → main"]
+  rel -->|"머지"| deploy["Deploy GitHub Pages 워크플로<br/>저장소 변수 VITE_API_BASE_URL로 빌드"]
+  deploy --> live["https://shot013.github.io/doo_kbo_admin/"]
+```
+
+`develop`에 머지해도 배포되지 않는다. `main`에 머지될 때만 GitHub Pages로 배포된다. 자세한 절차와 처음 설정은 `docs/DEPLOY.md`.
