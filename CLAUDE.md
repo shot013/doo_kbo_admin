@@ -1,8 +1,6 @@
 # CLAUDE.md
 
-@doo_kbo_harness_kit/KIT_RULES.md
-
-위 키트 공통 규칙이 이 저장소의 첫 단계 규칙이다. 이 파일은 그것을 doo_kbo_admin(관리자 웹)에 맞게 구체화한 것이다. 클론에 키트가 없으면 저장소 루트에 `https://github.com/shot013/doo_kbo_harness_kit.git`의 `develop`을 `doo_kbo_harness_kit/`로 클론한다.
+키트 공통 규칙(`.claude/rules/kit-rules.md`)이 이 저장소의 첫 단계 규칙이다. 이 파일과 나머지 `.claude/rules/*`는 그것을 doo_kbo_admin(관리자 웹)에 맞게 구체화한 것이다.
 
 ## 명령어
 
