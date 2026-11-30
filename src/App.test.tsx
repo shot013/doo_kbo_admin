@@ -32,7 +32,7 @@ describe('접근 제한', () => {
   });
 
   // 클라우드 컨테이너에서는 Ant Design 렌더링이 느려 기본 5초를 넘길 때가 있다.
-  it('틀린 아이디는 안내 문구를, 맞으면 개요 화면을 보인다', { timeout: 20_000 }, async () => {
+  it('틀린 계정은 안내 문구를, 맞으면 개요 화면을 보인다', { timeout: 20_000 }, async () => {
     const user = userEvent.setup();
     renderAt('/');
     await user.type(screen.getByLabelText('아이디'), 'wrong');
@@ -41,7 +41,9 @@ describe('접근 제한', () => {
     expect(await screen.findByText('아이디 또는 비밀번호가 맞지 않아요.')).toBeInTheDocument();
 
     await user.clear(screen.getByLabelText('아이디'));
-    await user.type(screen.getByLabelText('아이디'), 'admin');
+    await user.type(screen.getByLabelText('아이디'), 'test-admin');
+    await user.clear(screen.getByLabelText('비밀번호'));
+    await user.type(screen.getByLabelText('비밀번호'), 'test1234');
     await user.click(screen.getByRole('button', { name: '로그인' }));
     expect(await screen.findByText('최근 오류')).toBeInTheDocument();
     expect(tokenStorage.get()).toBe('mock-token');
