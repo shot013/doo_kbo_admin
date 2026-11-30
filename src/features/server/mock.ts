@@ -1,6 +1,8 @@
-import { registerMocks } from '../../shared/api/mockRegistry';
+import { type MockQuery, registerMocks } from '../../shared/api/mockRegistry';
 import { buckets, minutesAgo, mockRange, paginate, wave } from '../../shared/api/mockUtils';
 import type {
+  ApiCategory,
+  ApiScope,
   EndpointStat,
   EndpointsResponse,
   ServerError,
@@ -8,26 +10,71 @@ import type {
   StatusCodes,
 } from './types';
 
+// 예상도(프로젝트 파일 admin-server-app-api/)와 같은 숫자. 앱 API 줄만 더하면 기본 보기 합계가 된다.
 const ENDPOINTS: EndpointStat[] = (
   [
-    ['GET', '/games', 18390, 12, 9, 54, 210, 980],
-    ['GET', '/games/:id/summary', 9812, 40, 118, 142, 640, 15020],
-    ['GET', '/records/players', 7455, 31, 23, 98, 380, 2100],
-    ['GET', '/teams/:code', 6021, 4, 0, 31, 95, 400],
-    ['POST', '/action-logs', 4880, 2, 1, 22, 70, 300],
-    ['GET', '/games/:id/relay', 1655, 6, 2, 77, 260, 1500],
+    ['GET', '/admin/server/endpoints', 'admin', 1284, 0, 0, 38, 120, 640],
+    ['GET', '/admin/overview', 'admin', 1102, 3, 0, 95, 310, 1800],
+    ['GET', '/admin/server/timeseries', 'admin', 986, 0, 0, 41, 140, 700],
+    ['GET', '/admin/app/screens', 'admin', 512, 0, 0, 52, 180, 900],
+    ['GET', '/admin/db/queries', 'admin', 431, 0, 0, 33, 110, 520],
+    ['GET', '(unmatched)', 'unmatched', 377, 377, 0, 2, 5, 40],
+    ['GET', '/games', 'app', 342, 1, 0, 54, 210, 980],
+    ['POST', '/app-events', 'app-events', 268, 2, 1, 18, 60, 400],
+    ['GET', '/game-summaries/:gameId', 'app', 205, 3, 2, 142, 640, 15020],
+    ['GET', '/standings', 'app', 118, 0, 0, 29, 90, 300],
+    ['GET', '/records/batters', 'app', 74, 0, 0, 98, 380, 2100],
+    ['GET', '/teams/:code', 'app', 66, 1, 0, 31, 95, 400],
+    ['GET', '/game-results/recent', 'app', 59, 0, 0, 44, 130, 600],
+    ['GET', '/game-previews/:gameId', 'app', 48, 0, 0, 61, 200, 800],
+    ['POST', '/admin/auth/login', 'admin', 41, 6, 0, 120, 300, 450],
+    ['POST', '/scrape/games', 'ops', 12, 0, 0, 2400, 5200, 6100],
   ] as const
-).map(([method, route, requestCount, clientErrorCount, serverErrorCount, avgMs, p95Ms, maxMs]) => ({
-  method,
-  route,
-  requestCount,
-  clientErrorCount,
-  serverErrorCount,
-  errorRate: serverErrorCount / requestCount,
-  avgMs,
-  p95Ms,
-  maxMs,
-}));
+).map(
+  ([
+    method,
+    route,
+    category,
+    requestCount,
+    clientErrorCount,
+    serverErrorCount,
+    avgMs,
+    p95Ms,
+    maxMs,
+  ]) => ({
+    method,
+    route,
+    category,
+    requestCount,
+    clientErrorCount,
+    serverErrorCount,
+    errorRate: serverErrorCount / requestCount,
+    avgMs,
+    p95Ms,
+    maxMs,
+  }),
+);
+
+const scopeOf = (q: MockQuery): ApiScope => (q.scope === 'all' ? 'all' : 'app');
+const inScope = (scope: ApiScope, category: ApiCategory) => scope === 'all' || category === 'app';
+
+function totalsOf(items: EndpointStat[]): EndpointsResponse['totals'] {
+  const requestCount = items.reduce((n, i) => n + i.requestCount, 0);
+  const serverErrorCount = items.reduce((n, i) => n + i.serverErrorCount, 0);
+  const weighted = (k: 'avgMs' | 'p95Ms') =>
+    Math.round(items.reduce((n, i) => n + i[k] * i.requestCount, 0) / (requestCount || 1));
+  const cloudfrontCount = Math.round(requestCount * 0.7);
+  return {
+    requestCount,
+    clientErrorCount: items.reduce((n, i) => n + i.clientErrorCount, 0),
+    serverErrorCount,
+    errorRate: requestCount ? serverErrorCount / requestCount : 0,
+    avgMs: weighted('avgMs'),
+    p95Ms: weighted('p95Ms'),
+    directCount: requestCount - cloudfrontCount,
+    cloudfrontCount,
+  };
+}
 
 const ERRORS: ServerError[] = (
   [
@@ -35,8 +82,8 @@ const ERRORS: ServerError[] = (
       8,
       500,
       'GET',
-      '/games/:id/summary',
-      '/games/20261130LGOB0/summary',
+      '/game-summaries/:gameId',
+      '/game-summaries/20261130LGOB0',
       'QueryFailedError: canceling statement due to statement timeout',
       'direct',
     ],
@@ -44,8 +91,8 @@ const ERRORS: ServerError[] = (
       75,
       500,
       'GET',
-      '/games/:id/summary',
-      '/games/20261130SSHT0/summary',
+      '/game-summaries/:gameId',
+      '/game-summaries/20261130SSHT0',
       'QueryFailedError: canceling statement due to statement timeout',
       'cloudfront',
     ],
@@ -62,12 +109,12 @@ const ERRORS: ServerError[] = (
       980,
       500,
       'GET',
-      '/records/players',
-      '/records/players?sortBy=avg',
+      '/records/batters',
+      '/records/batters?sortBy=avg',
       "TypeError: Cannot read properties of null (reading 'name')",
       'direct',
     ],
-    [1500, 503, 'POST', '/action-logs', '/action-logs', 'Service Unavailable', 'direct'],
+    [1500, 503, 'POST', '/app-events', '/app-events', 'Service Unavailable', 'direct'],
   ] as const
 ).map(([min, statusCode, method, route, path, message, via], i) => ({
   id: 100 - i,
@@ -75,49 +122,60 @@ const ERRORS: ServerError[] = (
   statusCode,
   method,
   route,
+  category: route === '/app-events' ? 'app-events' : 'app',
   path,
   message,
   via,
 }));
 
 registerMocks({
-  '/admin/server/endpoints': (q): EndpointsResponse => ({
-    ...mockRange(q),
-    totals: {
-      requestCount: 48213,
-      clientErrorCount: 95,
-      serverErrorCount: 153,
-      errorRate: 0.0032,
-      avgMs: 86,
-      p95Ms: 412,
-      directCount: 39535,
-      cloudfrontCount: 8678,
-    },
-    items: ENDPOINTS,
-  }),
+  '/admin/server/endpoints': (q): EndpointsResponse => {
+    const scope = scopeOf(q);
+    const items = ENDPOINTS.filter((i) => inScope(scope, i.category));
+    return { ...mockRange(q), scope, totals: totalsOf(items), items };
+  },
   '/admin/server/timeseries': (q): ServerTimeseries => {
     const { interval } = mockRange(q);
+    const scope = scopeOf(q);
     const hourly = interval === 'hour';
-    const scale = q.route ? 0.4 : 1;
+    const row = ENDPOINTS.find((i) => i.method === q.method && i.route === q.route);
+    if (row && !inScope(scope, row.category)) return { scope, interval, items: [] };
+    const base = scope === 'all' ? 850 : 130;
+    const scale = row ? 0.3 : 1;
     return {
+      scope,
       interval,
       items: buckets(q).map((time, i) => ({
         time,
-        requestCount: Math.round(wave(i, hourly ? 300 : 6800, hourly ? 120 : 1500) * scale),
-        serverErrorCount: wave(i + 2, 3, 3),
-        avgMs: wave(i, 80, 25),
-        p95Ms: wave(i, 380, 90),
+        requestCount: Math.round(wave(i, hourly ? base / 24 : base, base / 5) * scale),
+        serverErrorCount: i % 3 === 0 ? 1 : 0,
+        avgMs: wave(i, 70, 20),
+        p95Ms: wave(i, 290, 80),
       })),
     };
   },
-  '/admin/server/status-codes': (q): StatusCodes => ({
-    interval: mockRange(q).interval,
-    items: buckets(q).flatMap((time, i) => [
-      { time, statusCode: 200, count: wave(i, 6500, 1400) },
-      { time, statusCode: 404, count: wave(i, 12, 8) },
-      { time, statusCode: 500, count: wave(i + 3, 4, 4) },
-      { time, statusCode: 502, count: i % 4 === 0 ? 2 : 0 },
-    ]),
-  }),
-  '/admin/server/errors': (q) => paginate(ERRORS, q),
+  '/admin/server/status-codes': (q): StatusCodes => {
+    const scope = scopeOf(q);
+    const all = scope === 'all';
+    return {
+      scope,
+      interval: mockRange(q).interval,
+      items: buckets(q).flatMap((time, i) => [
+        { time, statusCode: 200, count: wave(i, all ? 800 : 125, all ? 150 : 25) },
+        { time, statusCode: 404, count: all ? wave(i, 55, 15) : wave(i, 1, 1) },
+        { time, statusCode: 500, count: i % 3 === 0 ? 1 : 0 },
+        { time, statusCode: 502, count: i % 4 === 0 ? 1 : 0 },
+      ]),
+    };
+  },
+  '/admin/server/errors': (q) => {
+    const scope = scopeOf(q);
+    return {
+      ...paginate(
+        ERRORS.filter((e) => inScope(scope, e.category)),
+        q,
+      ),
+      scope,
+    };
+  },
 });

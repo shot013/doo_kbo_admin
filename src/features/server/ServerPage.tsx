@@ -3,6 +3,7 @@ import {
   Col,
   Progress,
   Row,
+  Segmented,
   Space,
   Statistic,
   Table,
@@ -25,15 +26,21 @@ import { TrendChart } from '../../shared/layout/charts';
 import { HealthTag } from '../../shared/layout/HealthTag';
 import { QueryState } from '../../shared/layout/QueryState';
 import { usePeriod } from '../../shared/period/PeriodContext';
+import { CATEGORY_TAG, parseScope, routeLabel } from './scope';
 import { statusGroup } from './statusGroup';
 import { useEndpoints, useServerErrors, useServerTimeseries, useStatusCodes } from './api';
-import type { EndpointStat, ServerError } from './types';
+import type { ApiCategory, ApiScope, EndpointStat, ServerError } from './types';
 
-function ApiTab() {
+function CategoryTag({ category }: { category: ApiCategory }) {
+  const { text, color } = CATEGORY_TAG[category];
+  return <Tag color={color}>{text}</Tag>;
+}
+
+function ApiTab({ scope }: { scope: ApiScope }) {
   const { period, interval } = usePeriod();
   const { token } = theme.useToken();
   const [selected, setSelected] = useState<EndpointStat | null>(null);
-  const range = { from: period.from, to: period.to };
+  const range = { from: period.from, to: period.to, scope };
   const endpoints = useEndpoints(range);
   const series = useServerTimeseries({
     ...range,
@@ -52,7 +59,10 @@ function ApiTab() {
             <Row gutter={[16, 16]}>
               <Col xs={12} lg={6}>
                 <Card>
-                  <Statistic title="전체 호출" value={formatCount(d.totals.requestCount)} />
+                  <Statistic
+                    title={scope === 'app' ? '앱 API 호출' : '전체 호출'}
+                    value={formatCount(d.totals.requestCount)}
+                  />
                 </Card>
               </Col>
               <Col xs={12} lg={6}>
@@ -79,10 +89,12 @@ function ApiTab() {
                   extra={
                     selected ? (
                       <Tag closable onClose={() => setSelected(null)}>
-                        {selected.method} {selected.route}
+                        {selected.method} {routeLabel(selected.route)}
                       </Tag>
+                    ) : scope === 'app' ? (
+                      '앱 API 전체'
                     ) : (
-                      '전체 API'
+                      '모든 요청'
                     )
                   }
                 >
@@ -150,10 +162,19 @@ function ApiTab() {
                     render: (_, r) => (
                       <Space>
                         <Tag color={r.method === 'GET' ? 'blue' : 'purple'}>{r.method}</Tag>
-                        <Typography.Text code>{r.route}</Typography.Text>
+                        <Typography.Text code>{routeLabel(r.route)}</Typography.Text>
                       </Space>
                     ),
                   },
+                  ...(scope === 'all'
+                    ? [
+                        {
+                          title: '분류',
+                          dataIndex: 'category',
+                          render: (v: ApiCategory) => <CategoryTag category={v} />,
+                        },
+                      ]
+                    : []),
                   {
                     title: '호출',
                     dataIndex: 'requestCount',
@@ -201,11 +222,11 @@ function ApiTab() {
   );
 }
 
-function ErrorTab() {
+function ErrorTab({ scope }: { scope: ApiScope }) {
   const { period, interval } = usePeriod();
   const { token } = theme.useToken();
   const [page, setPage] = useState(1);
-  const range = { from: period.from, to: period.to };
+  const range = { from: period.from, to: period.to, scope };
   const codes = useStatusCodes({ ...range, interval });
   const errors = useServerErrors({
     ...range,
@@ -287,17 +308,39 @@ function ErrorTab() {
 
 export default function ServerPage() {
   const [params, setParams] = useSearchParams();
+  const tab = params.get('tab') ?? 'api';
+  const scope = parseScope(params.get('scope'));
+  const update = (next: { tab?: string; scope?: ApiScope }) =>
+    setParams({ tab: next.tab ?? tab, scope: next.scope ?? scope });
+
   return (
     <Tabs
-      activeKey={params.get('tab') ?? 'api'}
-      onChange={(k) => setParams({ tab: k })}
+      activeKey={tab}
+      onChange={(k) => update({ tab: k })}
+      tabBarExtraContent={
+        <Space wrap>
+          <Typography.Text type="secondary">
+            {scope === 'app'
+              ? '관리자·지표 수집·운영·없는 주소 요청은 빼고 보여요'
+              : '모든 요청을 보여요'}
+          </Typography.Text>
+          <Segmented<ApiScope>
+            value={scope}
+            onChange={(v) => update({ scope: v })}
+            options={[
+              { label: '앱 API', value: 'app' },
+              { label: '전체', value: 'all' },
+            ]}
+          />
+        </Space>
+      }
       items={[
         {
           key: 'api',
           label: 'API 호출',
           children: (
             <div style={{ display: 'grid', gap: 16 }}>
-              <ApiTab />
+              <ApiTab key={scope} scope={scope} />
             </div>
           ),
         },
@@ -306,7 +349,7 @@ export default function ServerPage() {
           label: '오류',
           children: (
             <div style={{ display: 'grid', gap: 16 }}>
-              <ErrorTab />
+              <ErrorTab key={scope} scope={scope} />
             </div>
           ),
         },
