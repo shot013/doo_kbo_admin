@@ -23,6 +23,7 @@
 
 - base는 `develop`. PR 하나에 리뷰 가능한 단위 하나.
 - 본문은 `.github/PULL_REQUEST_TEMPLATE.md` 형식, 관련 지라 키(KAN-*)를 적는다.
+- `src/`를 바꿨다면 PR 전에 `react-reviewer` 서브에이전트(`.claude/agents/react-reviewer.md`)로 리뷰하고, 결과 블록을 본문 "리뷰" 절에 붙인다. 차단 0건일 때 PR을 연다.
 - 머지 전 `npm run verify`(포맷 → 린트 → 테스트 → 빌드)가 통과해야 한다. CI가 같은 순서로 검사한다.
 - 머지는 스쿼시.
 
