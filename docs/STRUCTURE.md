@@ -29,7 +29,7 @@ flowchart TB
     overview["overview<br/>개요"]
     server["server<br/>API 호출, 오류"]
     scrape["scrape<br/>모듈별 현황, 오류"]
-    db["db<br/>2단계 시안"]
+    db["db<br/>쿼리별 호출, 응답속도"]
     appf["app<br/>앱 지표 4개 탭"]
   end
   subgraph shared["shared/ (공통)"]
@@ -56,7 +56,7 @@ flowchart LR
   mock["mock.ts<br/>예시 데이터"] --> types
 ```
 
-화면은 자기 기능의 `api.ts` 훅만 부르고, 훅이 `apiRequest`로 서버를 호출한다. 응답 모양은 `types.ts`에 서버 명세(지라 KAN-40) 그대로 적는다.
+화면은 자기 기능의 `api.ts` 훅만 부르고, 훅이 `apiRequest`로 서버를 호출한다. 응답 모양은 `types.ts`에 서버 명세(지라 KAN-40, DB는 KAN-41 댓글) 그대로 적는다.
 
 ## 3. 로그인 흐름
 
@@ -110,6 +110,8 @@ sequenceDiagram
     C-->>P: 오류 문구와 다시 시도 버튼
   end
 ```
+
+DB 화면도 같은 흐름이다. 쿼리별 현황(`/admin/db/queries`)을 정렬 기준(전체 시간, 호출, 평균, 최대)과 함께 받아 표를 그리고, 행을 고르면 그 쿼리의 추이(`/admin/db/timeseries?queryId=`)를 따로 받아 차트를 그린다. 서버는 Postgres의 pg_stat_statements를 매시 정각에 읽어 1시간 단위로 쌓아 둔 값을 내려주고, 수집이 아직 꺼져 있으면(`enabled: false`) 화면은 "수집 준비 중" 안내를 보인다.
 
 기간(오늘, 7일, 30일, 직접 선택)은 `usePeriod()` 한곳에서 정해 모든 화면이 같이 쓴다. 서버와는 UTC 시각으로 주고받고 화면에는 한국 시간으로 보인다. 새로고침 버튼은 기간 끝을 지금으로 다시 잡아 모든 조회를 새로 한다.
 
