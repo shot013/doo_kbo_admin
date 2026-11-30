@@ -16,12 +16,28 @@ registerMocks({
         p95Ms: 412,
       },
       scrape: { runCount: 1264, failureCount: 59, successRate: 0.953 },
+      db: {
+        calls: 46993,
+        avgMs: 13.4,
+        slowestQuery: {
+          queryId: '-8123456789012345678',
+          query: 'SELECT s.*, g.home_team FROM game_summaries s JOIN games g ON g.id = s.game_id',
+          maxMs: 1820,
+        },
+      },
+      app: { todayUserCount: 312, yesterdayUserCount: 289, errorCount: 184 },
       recentErrors: [
         {
           source: 'server',
           occurredAt: minutesAgo(8),
           title: 'GET /games/:id/summary',
           message: '500 · QueryFailedError: canceling statement due to statement timeout',
+        },
+        {
+          source: 'app',
+          occurredAt: minutesAgo(41),
+          title: 'api_error · gameSummary',
+          message: 'connectionTimeout',
         },
         {
           source: 'scrape',

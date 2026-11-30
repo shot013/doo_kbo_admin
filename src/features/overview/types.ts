@@ -9,11 +9,18 @@ export interface Overview {
     p95Ms: number | null;
   };
   scrape: { runCount: number; failureCount: number; successRate: number | null };
+  /** 2단계 서버(KAN-41) 배포 전에는 없다. */
+  db?: {
+    calls: number;
+    avgMs: number | null;
+    slowestQuery: { queryId: string; query: string; maxMs: number | null } | null;
+  };
+  app?: { todayUserCount: number; yesterdayUserCount: number; errorCount: number };
   recentErrors: RecentError[];
 }
 
 export interface RecentError {
-  source: 'server' | 'scrape';
+  source: 'server' | 'scrape' | 'app';
   occurredAt: string;
   title: string;
   message: string;

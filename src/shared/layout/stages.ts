@@ -1,4 +1,3 @@
-// DB(2단계)와 앱(3단계) 화면은 해당 단계 서버 API가 배포되면 켠다. 목 데이터 모드에서는 시안 확인용으로 모두 켠다.
-const mock = import.meta.env.VITE_USE_MOCK === 'true';
-
-export const STAGE_ENABLED = { db: mock, app: mock };
+// 단계별 화면 스위치. DB(2단계, KAN-41)와 앱(3단계, KAN-43) 서버 API의 운영 배포와 함께 모두 켰다(KAN-57, KAN-62).
+// 다음 단계 화면을 서버보다 먼저 만들 때 여기에 키를 추가하고 목 데이터 모드에서만 켠다.
+export const STAGE_ENABLED = { db: true, app: true };
