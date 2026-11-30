@@ -30,22 +30,20 @@ const SCREENS: ScreenStat[] = (
 
 const ACTIONS: ActionStat[] = (
   [
-    ['bottom_tab_select', 12840],
-    ['game_card_select', 4010],
-    ['game_summary_tab_change', 3302],
-    ['record_category_change', 1950],
     ['attendance_check', 412],
-    ['my_team_change', 37],
+    ['favorite_team_set', 64],
+    ['attendance_uncheck', 51],
+    ['favorite_team_clear', 9],
   ] as const
 ).map(([name, count]) => ({ name, count }));
 
 const ERRORS: AppError[] = (
   [
-    [41, 'API_TIMEOUT', 'gameSummary', '2.0.1', '14', 'GET /games/:id/summary 15초 초과'],
-    [162, 'UNHANDLED', 'records', '2.0.1', '13', 'RangeError: index out of range'],
-    [1037, 'API_5XX', 'home', '2.0.1', '14', 'GET /games 502'],
-    [1400, 'API_TIMEOUT', 'gameSummary', '2.0.1', '13', 'GET /games/:id/summary 15초 초과'],
-    [2600, 'API_NETWORK', 'home', '2.0.1', '12', 'SocketException: Failed host lookup'],
+    [41, 'api_error', 'gameSummary', '2.0.1', '14', 'connectionTimeout'],
+    [162, 'flutter_error', 'records', '2.0.1', '13', 'RangeError: index out of range'],
+    [1037, 'api_error', 'home', '2.0.1', '14', 'HTTP 502'],
+    [1400, 'uncaught_error', 'gameSummary', '2.0.1', '13', 'StateError: Bad state: No element'],
+    [2600, 'api_error', 'home', '2.0.1', '12', 'connectionError'],
   ] as const
 ).map(([min, name, route, appVersion, osVersion, message], i) => ({
   id: 500 - i,
@@ -133,10 +131,9 @@ registerMocks({
     to: String(q.to ?? ''),
     totals: { errorCount: scaled(184, q), userCount: scaled(52, q) },
     byType: [
-      { name: 'API_TIMEOUT', count: scaled(96, q) },
-      { name: 'API_5XX', count: scaled(41, q) },
-      { name: 'API_NETWORK', count: scaled(30, q) },
-      { name: 'UNHANDLED', count: scaled(17, q) },
+      { name: 'api_error', count: scaled(137, q) },
+      { name: 'flutter_error', count: scaled(30, q) },
+      { name: 'uncaught_error', count: scaled(17, q) },
     ],
     byScreen: [
       { route: 'gameSummary', count: scaled(102, q) },

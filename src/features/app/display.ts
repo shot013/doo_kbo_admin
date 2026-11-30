@@ -19,14 +19,16 @@ const SCREEN_LABELS: Record<string, string> = {
 };
 
 const ACTION_LABELS: Record<string, string> = {
-  bottom_tab_select: '하단 탭 선택',
-  my_team_change: 'MY팀 변경',
-  game_card_select: '경기 카드 선택',
-  game_summary_tab_change: '경기 요약 탭 전환',
   attendance_check: '직관 체크',
   attendance_uncheck: '직관 해제',
-  record_category_change: '기록 카테고리 전환',
-  player_search: '선수 검색',
+  favorite_team_set: 'MY팀 설정',
+  favorite_team_clear: 'MY팀 해제',
+};
+
+const ERROR_LABELS: Record<string, string> = {
+  api_error: 'API 오류',
+  flutter_error: '화면 오류',
+  uncaught_error: '처리되지 않은 오류',
 };
 
 export function screenLabel(name: string | null | undefined): string {
@@ -36,6 +38,10 @@ export function screenLabel(name: string | null | undefined): string {
 
 export function actionLabel(name: string): string {
   return ACTION_LABELS[name] ?? name;
+}
+
+export function errorLabel(name: string): string {
+  return ERROR_LABELS[name] ?? name;
 }
 
 export interface ShareItem {
@@ -63,7 +69,7 @@ export function toShares<T>(
   return items;
 }
 
-/** 오류 유형 태그 색: 처리되지 않은 예외는 빨강, API 오류 등은 주황. */
+/** 오류 유형 태그 색: 앱 코드 오류(flutter_error, uncaught_error)는 빨강, API 오류 등은 주황. */
 export function errorTypeColor(name: string): 'error' | 'warning' {
-  return /UNHANDLED|CRASH|EXCEPTION/i.test(name) ? 'error' : 'warning';
+  return name === 'api_error' ? 'warning' : 'error';
 }

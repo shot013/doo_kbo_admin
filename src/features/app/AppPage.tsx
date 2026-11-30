@@ -31,7 +31,14 @@ import {
   useAppStarts,
   useScreenReferrers,
 } from './api';
-import { actionLabel, errorTypeColor, screenLabel, toShares, type ShareItem } from './display';
+import {
+  actionLabel,
+  errorLabel,
+  errorTypeColor,
+  screenLabel,
+  toShares,
+  type ShareItem,
+} from './display';
 import type { ActionStat, AppError, AppFilter, ScreenStat } from './types';
 
 const grid = { display: 'grid', gap: 16 } as const;
@@ -255,7 +262,10 @@ function ErrorTab({ filter }: { filter: AppFilter }) {
             </Col>
             <Col xs={24} lg={8}>
               <Card>
-                <Statistic title="가장 많은 유형" value={s.byType[0]?.name ?? '-'} />
+                <Statistic
+                  title="가장 많은 유형"
+                  value={s.byType[0] ? errorLabel(s.byType[0].name) : '-'}
+                />
               </Card>
             </Col>
           </Row>
@@ -292,7 +302,7 @@ function ErrorTab({ filter }: { filter: AppFilter }) {
                 {
                   title: '유형',
                   dataIndex: 'name',
-                  render: (v: string) => <Tag color={errorTypeColor(v)}>{v}</Tag>,
+                  render: (v: string) => <Tag color={errorTypeColor(v)}>{errorLabel(v)}</Tag>,
                 },
                 { title: '화면', dataIndex: 'route', render: (v: string | null) => screenLabel(v) },
                 {

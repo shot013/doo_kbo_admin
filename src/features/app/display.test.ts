@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { actionLabel, errorTypeColor, screenLabel, toShares } from './display';
+import { actionLabel, errorLabel, errorTypeColor, screenLabel, toShares } from './display';
 
 describe('screenLabel / actionLabel', () => {
   it('알려진 이름은 한국어로, 모르는 이름은 원본으로 보인다', () => {
@@ -8,6 +8,9 @@ describe('screenLabel / actionLabel', () => {
     expect(screenLabel(null)).toBe('(첫 화면)');
     expect(actionLabel('attendance_check')).toBe('직관 체크');
     expect(actionLabel('unknown_action')).toBe('unknown_action');
+    expect(actionLabel('favorite_team_set')).toBe('MY팀 설정');
+    expect(errorLabel('uncaught_error')).toBe('처리되지 않은 오류');
+    expect(errorLabel('new_error')).toBe('new_error');
   });
 });
 
@@ -58,8 +61,9 @@ describe('toShares', () => {
 });
 
 describe('errorTypeColor', () => {
-  it('처리되지 않은 예외는 error, 나머지는 warning', () => {
-    expect(errorTypeColor('UNHANDLED')).toBe('error');
-    expect(errorTypeColor('API_TIMEOUT')).toBe('warning');
+  it('API 오류는 warning, 앱 코드 오류는 error', () => {
+    expect(errorTypeColor('api_error')).toBe('warning');
+    expect(errorTypeColor('flutter_error')).toBe('error');
+    expect(errorTypeColor('uncaught_error')).toBe('error');
   });
 });

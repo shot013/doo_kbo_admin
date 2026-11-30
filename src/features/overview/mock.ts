@@ -27,8 +27,8 @@ registerMocks({
         {
           source: 'app',
           occurredAt: minutesAgo(41),
-          title: 'API_TIMEOUT · gameSummary',
-          message: 'GET /games/:id/summary 15초 초과',
+          title: 'api_error · gameSummary',
+          message: 'connectionTimeout',
         },
         {
           source: 'scrape',
