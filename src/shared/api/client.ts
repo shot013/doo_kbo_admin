@@ -1,4 +1,5 @@
 import { tokenStorage } from '../auth/tokenStorage';
+import { mockRequest } from './mock';
 
 export class ApiError extends Error {
   readonly status: number;
@@ -35,6 +36,7 @@ export function buildUrl(baseUrl: string, path: string, query?: RequestOptions['
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', query, body, baseUrl = import.meta.env.VITE_API_BASE_URL } = options;
+  if (import.meta.env.VITE_USE_MOCK === 'true') return mockRequest<T>(path, method, query, body);
   const headers: Record<string, string> = { Accept: 'application/json' };
   const token = tokenStorage.get();
   if (token) headers.Authorization = `Bearer ${token}`;
