@@ -26,3 +26,4 @@ dist-ssr
 .env
 .env.local
 doo_kbo_harness_kit/
+.claude/settings.local.json

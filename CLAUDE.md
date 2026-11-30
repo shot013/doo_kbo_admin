@@ -27,14 +27,14 @@ React + TypeScript + Vite, Ant Design, TanStack Query, React Router(해시 라�
 src/
   shared/api/     # apiRequest(fetch, Bearer 토큰, 401 처리), 응답 타입
   shared/auth/    # 토큰 저장
-  features/{name}/ # api.ts(쿼리 훅), 화면 컴포넌트, 표시용 가공 함수
+  shared/layout/   # AppLayout(메뉴·기간·새로고침), QueryState, 차트
+  shared/period/   # 조회 기간(오늘/7일/30일/직접 선택)
+  features/{name}/ # 화면 컴포넌트와 표시용 가공 함수
 ```
 
-## 규칙
+`VITE_USE_MOCK=true`면 `shared/api/mock.ts`의 예시 데이터로 전체 화면을 띄운다. 사람용 규약은 `CONTRIBUTING.md`.
 
-- API 주소는 `import.meta.env.VITE_API_BASE_URL`로만 읽는다. 저장소가 공개이므로 비밀 값은 코드와 워크플로에 넣지 않는다.
-- 서버 호출은 `shared/api/client.ts`의 `apiRequest`를 거치고, 화면은 TanStack Query 훅으로만 데이터를 받는다.
-- 시각은 서버에서 ISO UTC로 받고 화면에는 한국 시간(`Asia/Seoul`)으로 보인다.
-- 원본 값을 표시용으로 바꾸는 로직은 컴포넌트 밖 순수 함수로 두고 테스트한다.
-- 색은 Ant Design 테마 토큰으로 지정한다. 컴포넌트에 색 값을 직접 쓰지 않는다.
-- 커밋/push/PR은 사용자가 요청했을 때만 하고, PR은 `develop` 기준으로 스쿼시 머지한다.
+## 키트와 다른 점
+
+- `.claude/rules/*`는 Claude Code가 자동 로드하므로 `@` import하지 않는다.
+- 브랜치 접두사에 `claude/`, 커밋 타입에 `ci`를 허용하고, 커밋 subject는 한국어로 시작해도 된다 (`.claude/hooks/guard-git.sh`).
