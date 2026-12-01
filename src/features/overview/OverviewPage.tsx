@@ -14,13 +14,7 @@ import { STAGE_ENABLED } from '../../shared/layout/stages';
 import { usePeriod } from '../../shared/period/PeriodContext';
 import { useOverview } from './api';
 import { dayOverDay } from './dayOverDay';
-import type { RecentError } from './types';
-
-const SOURCE_TAG = {
-  server: { color: 'red', text: '서버' },
-  scrape: { color: 'orange', text: '스크래핑' },
-  app: { color: 'blue', text: '앱' },
-};
+import { sourceTag } from './sourceTag';
 
 function DayOverDayTag({ rate }: { rate: number | null }) {
   if (rate === null) return <Tag>어제 데이터 없음</Tag>;
@@ -127,9 +121,10 @@ export default function OverviewPage() {
                   title: '영역',
                   dataIndex: 'source',
                   width: 100,
-                  render: (v: RecentError['source']) => (
-                    <Tag color={SOURCE_TAG[v].color}>{SOURCE_TAG[v].text}</Tag>
-                  ),
+                  render: (v: string) => {
+                    const { color, text } = sourceTag(v);
+                    return <Tag color={color}>{text}</Tag>;
+                  },
                 },
                 { title: '대상', dataIndex: 'title' },
                 { title: '내용', dataIndex: 'message', ellipsis: true },

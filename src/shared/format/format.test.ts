@@ -19,5 +19,7 @@ describe('format', () => {
     expect(errorRateHealth(0.0042)).toBe('ok');
     expect(errorRateHealth(0.012)).toBe('warn');
     expect(errorRateHealth(0.08)).toBe('bad');
+    expect(successHealth(null)).toBe('none');
+    expect(errorRateHealth(null)).toBe('none');
   });
 });

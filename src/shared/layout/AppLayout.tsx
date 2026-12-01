@@ -13,6 +13,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { usePeriod } from '../period/PeriodContext';
 import type { PeriodPreset } from '../period/period';
+import { ScreenErrorBoundary } from './ScreenErrorBoundary';
 import { STAGE_ENABLED } from './stages';
 
 const { Sider, Header, Content } = Layout;
@@ -118,7 +119,9 @@ export default function AppLayout() {
           </Space>
         </Header>
         <Content style={{ padding: 24, display: 'grid', gap: 16, alignContent: 'start' }}>
-          <Outlet />
+          <ScreenErrorBoundary key={selected}>
+            <Outlet />
+          </ScreenErrorBoundary>
         </Content>
       </Layout>
     </Layout>

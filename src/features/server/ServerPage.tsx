@@ -21,18 +21,20 @@ import {
   formatMs,
   formatPercent,
 } from '../../shared/format/format';
-import { pivotByTime, timeLabel } from '../../shared/format/timeseries';
+import { fillBuckets, pivotByTime, timeLabel } from '../../shared/format/timeseries';
 import { TrendChart } from '../../shared/layout/charts';
 import { HealthTag } from '../../shared/layout/HealthTag';
 import { QueryState } from '../../shared/layout/QueryState';
+import { usePageReset } from '../../shared/layout/usePageReset';
 import { usePeriod } from '../../shared/period/PeriodContext';
-import { CATEGORY_TAG, parseScope, routeLabel } from './scope';
-import { statusGroup } from './statusGroup';
+import { periodKey } from '../../shared/period/period';
+import { categoryTag, parseScope, routeLabel } from './scope';
+import { errorStatusRows, statusGroup } from './statusGroup';
 import { useEndpoints, useServerErrors, useServerTimeseries, useStatusCodes } from './api';
 import type { ApiCategory, ApiScope, EndpointStat, ServerError } from './types';
 
 function CategoryTag({ category }: { category: ApiCategory }) {
-  const { text, color } = CATEGORY_TAG[category];
+  const { text, color } = categoryTag(category);
   return <Tag color={color}>{text}</Tag>;
 }
 
@@ -101,7 +103,13 @@ function ApiTab({ scope }: { scope: ApiScope }) {
                   <QueryState query={series} isEmpty={(s) => s.items.length === 0}>
                     {(s) => (
                       <TrendChart
-                        data={s.items.map((i) => ({
+                        data={fillBuckets(s.items, range, s.interval, (time) => ({
+                          time,
+                          requestCount: 0,
+                          serverErrorCount: 0,
+                          avgMs: 0,
+                          p95Ms: 0,
+                        })).map((i) => ({
                           label: timeLabel(i.time, s.interval),
                           호출: i.requestCount,
                           오류: i.serverErrorCount,
@@ -225,8 +233,8 @@ function ApiTab({ scope }: { scope: ApiScope }) {
 function ErrorTab({ scope }: { scope: ApiScope }) {
   const { period, interval } = usePeriod();
   const { token } = theme.useToken();
-  const [page, setPage] = useState(1);
   const range = { from: period.from, to: period.to, scope };
+  const [page, setPage] = usePageReset(`${periodKey(period)}|${scope}`);
   const codes = useStatusCodes({ ...range, interval });
   const errors = useServerErrors({
     ...range,
@@ -237,14 +245,19 @@ function ErrorTab({ scope }: { scope: ApiScope }) {
   return (
     <>
       <Card title="상태 코드별 횟수">
-        <QueryState query={codes} isEmpty={(c) => c.items.length === 0}>
+        <QueryState
+          query={codes}
+          isEmpty={(c) => errorStatusRows(c.items).length === 0}
+          emptyText="이 기간에는 4xx·5xx 응답이 없어요."
+        >
           {(c) => (
             <TrendChart
               data={pivotByTime(
-                c.items.filter((i) => i.statusCode >= 400),
+                errorStatusRows(c.items),
                 (i) => statusGroup(i.statusCode),
                 (i) => i.count,
                 c.interval,
+                { range, keys: ['4xx', '5xx'] },
               )}
               series={[
                 { key: '4xx', name: '4xx', color: token.colorWarning },
