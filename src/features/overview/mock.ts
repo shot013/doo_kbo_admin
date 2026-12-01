@@ -21,7 +21,7 @@ registerMocks({
         avgMs: 13.4,
         slowestQuery: {
           queryId: '-8123456789012345678',
-          query: 'SELECT s.*, g.home_team FROM game_summaries s JOIN games g ON g.id = s.game_id',
+          query: 'SELECT s.*, g.home_team FROM game_stats s JOIN games g ON g.id = s.game_id',
           maxMs: 1820,
         },
       },

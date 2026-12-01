@@ -8,11 +8,13 @@ import {
   Space,
   Statistic,
   Table,
+  Tag,
   Typography,
   theme,
 } from 'antd';
 import { useState } from 'react';
 import { formatCount, formatMs } from '../../shared/format/format';
+import { queryFeature, queryFeatureLabel } from '../../shared/format/sql';
 import { fillBuckets, timeLabel } from '../../shared/format/timeseries';
 import { TrendChart } from '../../shared/layout/charts';
 import { QueryState } from '../../shared/layout/QueryState';
@@ -38,7 +40,7 @@ function SelectedQuery({ query }: { query: QueryStat }) {
     queryId: query.queryId,
   });
   return (
-    <Card title="선택한 쿼리">
+    <Card title={`선택한 쿼리 · ${queryFeatureLabel(query.query)}`}>
       <Typography.Paragraph>
         <pre style={{ margin: 0, whiteSpace: 'pre-wrap', maxHeight: 240, overflow: 'auto' }}>
           {query.query}
@@ -147,6 +149,20 @@ export default function DbPage() {
                   r.queryId === selected.queryId ? 'ant-table-row-selected' : ''
                 }
                 columns={[
+                  {
+                    title: '기능',
+                    key: 'feature',
+                    width: 160,
+                    render: (_: unknown, r: QueryStat) => (
+                      // 목록에 없는 테이블은 이름을 채워 넣어야 한다는 뜻으로 경고 색을 쓴다.
+                      <Tag
+                        color={queryFeature(r.query).known ? undefined : 'warning'}
+                        style={{ marginInlineEnd: 0 }}
+                      >
+                        {queryFeatureLabel(r.query)}
+                      </Tag>
+                    ),
+                  },
                   {
                     title: '쿼리',
                     dataIndex: 'query',
