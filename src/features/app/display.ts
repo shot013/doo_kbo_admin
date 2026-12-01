@@ -37,6 +37,22 @@ export function screenLabel(name: string | null | undefined): string {
   return SCREEN_LABELS[name] ?? name;
 }
 
+/** 오류가 난 화면. 화면 정보가 없는 오류를 "첫 화면"에서 난 것처럼 보이지 않게 따로 둔다. */
+export function errorScreenLabel(route: string | null): string {
+  return route ? screenLabel(route) : '정보 없음';
+}
+
+export function platformLabel(platform: string): string {
+  if (platform === 'ios') return 'iOS';
+  if (platform === 'android') return 'Android';
+  return platform;
+}
+
+/** 플랫폼과 OS 버전. 서버는 OS 버전을 비워 보낼 수 있다. */
+export function osLabel(platform: string, osVersion: string | null): string {
+  return `${platformLabel(platform)} ${osVersion ?? '(버전 정보 없음)'}`;
+}
+
 export function actionLabel(name: string): string {
   return ACTION_LABELS[name] ?? name;
 }

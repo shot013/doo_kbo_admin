@@ -13,10 +13,10 @@ export interface EndpointStat {
   requestCount: number;
   clientErrorCount: number;
   serverErrorCount: number;
-  errorRate: number;
-  avgMs: number;
-  p95Ms: number;
-  maxMs: number;
+  errorRate: number | null;
+  avgMs: number | null;
+  p95Ms: number | null;
+  maxMs: number | null;
 }
 
 export interface EndpointsResponse {
@@ -37,8 +37,8 @@ export interface ServerTimeseries {
     time: string;
     requestCount: number;
     serverErrorCount: number;
-    avgMs: number;
-    p95Ms: number;
+    avgMs: number | null;
+    p95Ms: number | null;
   }[];
 }
 
@@ -56,7 +56,7 @@ export interface ServerError {
   category: ApiCategory;
   path: string;
   statusCode: number;
-  message: string;
+  message: string | null;
   via: 'direct' | 'cloudfront';
 }
 

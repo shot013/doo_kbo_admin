@@ -27,7 +27,7 @@ export interface AppStarts {
   };
   items: { time: string; startCount: number; userCount: number; newInstallCount: number }[];
   versions: { appVersion: string; userCount: number }[];
-  osVersions: { platform: string; osVersion: string; userCount: number }[];
+  osVersions: { platform: string; osVersion: string | null; userCount: number }[];
 }
 
 export interface ScreenStat {

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { actionLabel, errorLabel, errorTypeColor, screenLabel, toShares } from './display';
+import {
+  actionLabel,
+  errorLabel,
+  errorScreenLabel,
+  errorTypeColor,
+  osLabel,
+  screenLabel,
+  toShares,
+} from './display';
 
 describe('screenLabel / actionLabel', () => {
   it('알려진 이름은 한국어로, 모르는 이름은 원본으로 보인다', () => {
@@ -67,5 +75,17 @@ describe('errorTypeColor', () => {
     expect(errorTypeColor('api_error')).toBe('warning');
     expect(errorTypeColor('flutter_error')).toBe('error');
     expect(errorTypeColor('uncaught_error')).toBe('error');
+  });
+});
+
+describe('오류 화면과 OS 표시', () => {
+  it('화면 정보가 없는 오류는 첫 화면이 아니라 정보 없음이다', () => {
+    expect(errorScreenLabel(null)).toBe('정보 없음');
+    expect(errorScreenLabel('gameSummary')).toBe('경기 요약');
+  });
+
+  it('OS 버전이 비어도 null이라고 보이지 않는다', () => {
+    expect(osLabel('android', null)).toBe('Android (버전 정보 없음)');
+    expect(osLabel('ios', '18.1')).toBe('iOS 18.1');
   });
 });

@@ -1,4 +1,4 @@
-import { Card, Col, Row, Statistic, Table, Tag } from 'antd';
+import { Card, Col, Row, Statistic, Table, Tag, Typography } from 'antd';
 import {
   errorRateHealth,
   formatCount,
@@ -16,19 +16,7 @@ import { ScrapeStatusAlert } from '../../shared/scrapeStatus/ScrapeStatusAlert';
 import { sourceLabel } from '../../shared/scrapeStatus/labels';
 import { usePeriod } from '../../shared/period/PeriodContext';
 import { useOverview } from './api';
-import { dayOverDay } from './dayOverDay';
 import { sourceTag } from './sourceTag';
-
-function DayOverDayTag({ rate }: { rate: number | null }) {
-  if (rate === null) return <Tag>어제 데이터 없음</Tag>;
-  const pct = Math.round(rate * 100);
-  return (
-    <Tag color={pct >= 0 ? 'success' : 'warning'}>
-      어제보다 {pct >= 0 ? '+' : ''}
-      {pct}%
-    </Tag>
-  );
-}
 
 export default function OverviewPage() {
   const { period } = usePeriod();
@@ -91,9 +79,10 @@ export default function OverviewPage() {
                 <Col xs={12} lg={6}>
                   <Card>
                     <Statistic title="오늘 사용자 수" value={formatCount(d.app.todayUserCount)} />
-                    <DayOverDayTag
-                      rate={dayOverDay(d.app.todayUserCount, d.app.yesterdayUserCount)}
-                    />
+                    {/* 오늘은 지금까지, 어제는 하루 전체라 증감률로 비교하면 오전마다 떨어져 보인다. 어제 값만 나란히 적는다. */}
+                    <Typography.Text type="secondary">
+                      어제 하루 {formatCount(d.app.yesterdayUserCount)}명
+                    </Typography.Text>
                   </Card>
                 </Col>
               )}
@@ -137,7 +126,12 @@ export default function OverviewPage() {
                     key: 'title',
                     render: (_, r) => (r.source === 'scrape' ? sourceLabel(r.title) : r.title),
                   },
-                  { title: '내용', dataIndex: 'message', ellipsis: true },
+                  {
+                    title: '내용',
+                    dataIndex: 'message',
+                    ellipsis: true,
+                    render: (v: string | null) => v ?? '-',
+                  },
                 ]}
               />
             </Card>

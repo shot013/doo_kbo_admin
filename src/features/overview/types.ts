@@ -23,5 +23,5 @@ export interface RecentError {
   source: 'server' | 'scrape' | 'app';
   occurredAt: string;
   title: string;
-  message: string;
+  message: string | null;
 }

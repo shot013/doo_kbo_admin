@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { errorRateHealth, formatKst, formatMs, formatPercent, successHealth } from './format';
+import {
+  compareNullable,
+  errorRateHealth,
+  formatKst,
+  formatMs,
+  formatPercent,
+  successHealth,
+} from './format';
 
 describe('format', () => {
   it('UTC 시각을 한국 시간으로 보인다', () => {
@@ -21,5 +28,11 @@ describe('format', () => {
     expect(errorRateHealth(0.08)).toBe('bad');
     expect(successHealth(null)).toBe('none');
     expect(errorRateHealth(null)).toBe('none');
+  });
+});
+
+describe('compareNullable', () => {
+  it('빈 값은 가장 작은 값으로 정렬한다', () => {
+    expect([3, null, 1].sort(compareNullable)).toEqual([null, 1, 3]);
   });
 });

@@ -16,6 +16,7 @@ import OverviewPage from './features/overview/OverviewPage';
 import ScrapePage from './features/scrape/ScrapePage';
 import ServerPage from './features/server/ServerPage';
 import AppLayout from './shared/layout/AppLayout';
+import { STAGE_ENABLED } from './shared/layout/stages';
 import { PeriodProvider } from './shared/period/PeriodContext';
 
 const queryClient = new QueryClient({
@@ -59,8 +60,8 @@ export function AppRoutes() {
           <Route index element={<OverviewPage />} />
           <Route path="server" element={<ServerPage />} />
           <Route path="scrape" element={<ScrapePage />} />
-          {STAGE_ENABLED.db && <Route path="db" element={<DbPage />} />}
-          {STAGE_ENABLED.app && <Route path="app" element={<AppPage />} />}
+          <Route path="db" element={<DbPage />} />
+          <Route path="app" element={<AppPage />} />
           {STAGE_ENABLED.appNotices && <Route path="notices" element={<AppNoticesPage />} />}
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

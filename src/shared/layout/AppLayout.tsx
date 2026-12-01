@@ -16,6 +16,7 @@ import { usePeriod } from '../period/PeriodContext';
 import { formatKst } from '../format/format';
 import { isDisabledDay, type PeriodPreset } from '../period/period';
 import { ScreenErrorBoundary } from './ScreenErrorBoundary';
+import { STAGE_ENABLED } from './stages';
 
 const { Sider, Header, Content } = Layout;
 
