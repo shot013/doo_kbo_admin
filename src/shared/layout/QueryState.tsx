@@ -1,4 +1,5 @@
-import { Alert, Button, Empty, Skeleton } from 'antd';
+import { Alert, Button, Empty, Skeleton, Typography } from 'antd';
+import { ApiError } from '../api/client';
 import type { UseQueryResult } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 
@@ -21,7 +22,16 @@ export function QueryState<T>({
         type="error"
         showIcon
         message="데이터를 불러오지 못했어요."
-        description={query.error.message}
+        description={
+          <>
+            {query.error.message}
+            {query.error instanceof ApiError && query.error.detail && (
+              <Typography.Text type="secondary" style={{ display: 'block', fontSize: 12 }}>
+                {query.error.detail}
+              </Typography.Text>
+            )}
+          </>
+        }
         action={
           <Button size="small" onClick={() => void query.refetch()}>
             다시 시도

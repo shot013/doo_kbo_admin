@@ -2,7 +2,7 @@ import { LockOutlined, UserOutlined } from '@ant-design/icons';
 import { Alert, Button, Card, Form, Input, Typography, theme } from 'antd';
 import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../shared/auth/AuthContext';
+import { useAuth, type LoginState } from '../../shared/auth/AuthContext';
 import { loginErrorMessage } from './loginError';
 
 interface LoginForm {
@@ -17,7 +17,8 @@ export default function LoginPage() {
   const { token } = theme.useToken();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const from = (location.state as { from?: string } | null)?.from ?? '/';
+  const state = location.state as LoginState | null;
+  const from = state?.from ?? '/';
 
   if (isLoggedIn) return <Navigate to={from} replace />;
 
@@ -49,7 +50,18 @@ export default function LoginPage() {
           두식 관리자
         </Typography.Title>
         <Typography.Paragraph type="secondary">관리자 계정으로 로그인하세요.</Typography.Paragraph>
-        {error && <Alert type="error" showIcon message={error} style={{ marginBottom: 16 }} />}
+        {error ? (
+          <Alert type="error" showIcon message={error} style={{ marginBottom: 16 }} />
+        ) : (
+          state?.reason === 'expired' && (
+            <Alert
+              type="info"
+              showIcon
+              message="로그인 시간이 끝났어요. 다시 로그인하면 보던 화면으로 돌아가요."
+              style={{ marginBottom: 16 }}
+            />
+          )
+        )}
         <Form<LoginForm> layout="vertical" onFinish={(v) => void onFinish(v)} requiredMark={false}>
           <Form.Item
             label="아이디"

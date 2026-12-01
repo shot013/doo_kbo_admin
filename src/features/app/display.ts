@@ -15,7 +15,6 @@ const SCREEN_LABELS: Record<string, string> = {
   addAttendance: '직관 추가',
   teamDetail: '팀 상세',
   playerDetail: '선수 상세',
-  settings: '설정',
 };
 
 const ACTION_LABELS: Record<string, string> = {

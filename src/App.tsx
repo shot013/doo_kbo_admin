@@ -6,6 +6,8 @@ import { useEffect, useState } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import AppPage from './features/app/AppPage';
 import AppNoticesPage from './features/appNotices/AppNoticesPage';
+import { ApiError } from './shared/api/client';
+import { shouldRetry } from './shared/api/errorMessage';
 import { AuthProvider } from './shared/auth/AuthContext';
 import LoginPage from './features/auth/LoginPage';
 import { RequireAuth } from './shared/auth/RequireAuth';
@@ -14,11 +16,17 @@ import OverviewPage from './features/overview/OverviewPage';
 import ScrapePage from './features/scrape/ScrapePage';
 import ServerPage from './features/server/ServerPage';
 import AppLayout from './shared/layout/AppLayout';
-import { STAGE_ENABLED } from './shared/layout/stages';
 import { PeriodProvider } from './shared/period/PeriodContext';
 
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false, staleTime: 60_000 } },
+  defaultOptions: {
+    queries: {
+      retry: (count, error) =>
+        shouldRetry(count, error instanceof ApiError ? error.status : undefined),
+      refetchOnWindowFocus: false,
+      staleTime: 60_000,
+    },
+  },
 });
 
 function useDarkMode(): boolean {

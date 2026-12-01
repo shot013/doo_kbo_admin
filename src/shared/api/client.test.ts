@@ -50,7 +50,34 @@ describe('apiRequest', () => {
     mockFetch(502, null, false);
     await expect(apiRequest('/admin/overview', { baseUrl: base })).rejects.toMatchObject({
       status: 502,
-      message: '요청이 실패했어요. (502)',
+      message: '서버에 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.',
+    });
+  });
+
+  it('서버 원문은 detail로 따로 둔다', async () => {
+    mockFetch(400, { message: 'range must not exceed 92 days' });
+    await expect(apiRequest('/admin/overview', { baseUrl: base })).rejects.toMatchObject({
+      status: 400,
+      message: '조회 기간이 너무 길어요. 92일 안으로 골라 주세요.',
+      detail: 'range must not exceed 92 days',
+    });
+  });
+
+  it('로그인 요청의 401은 로그인 화면으로 보내지 않는다', async () => {
+    const handler = vi.fn();
+    setUnauthorizedHandler(handler);
+    mockFetch(401, {});
+    await expect(
+      apiRequest('/admin/auth/login', { baseUrl: base, redirectOnUnauthorized: false }),
+    ).rejects.toMatchObject({ status: 401 });
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it('서버에 닿지 못하면 연결 오류로 알린다', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+    await expect(apiRequest('/admin/overview', { baseUrl: base })).rejects.toMatchObject({
+      status: 0,
+      detail: 'Failed to fetch',
     });
   });
 });
