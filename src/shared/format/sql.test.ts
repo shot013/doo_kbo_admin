@@ -40,6 +40,40 @@ describe('queryFeature', () => {
     ).toBe('팀 순위 추가');
   });
 
+  it('본문이 CTE를 읽으면 CTE가 읽는 실제 테이블로 푼다', () => {
+    expect(
+      queryLabel(
+        `WITH last AS (
+           SELECT DISTINCT ON (source_name) source_name, scraped_at FROM scrape_source_health
+           WHERE source_name = ANY($1) ORDER BY source_name, scraped_at DESC
+         ), last_ok AS (
+           SELECT source_name, MAX(scraped_at) AS last_success_at FROM scrape_source_health GROUP BY source_name
+         )
+         SELECT l.source_name, (SELECT COUNT(*) FROM scrape_source_health f WHERE f.source_name = l.source_name)
+         FROM last l LEFT JOIN last_ok o ON o.source_name = l.source_name`,
+      ),
+    ).toBe('수집 상태 조회');
+    expect(
+      queryLabel(
+        'WITH ls AS (SELECT game_id, max(jsonb_array_length(innings)) AS innings FROM game_line_scores GROUP BY $1), pa AS (SELECT game_id FROM plate_appearances GROUP BY $2) SELECT count(*) FROM ls LEFT JOIN pa USING (game_id)',
+      ),
+    ).toBe('이닝별 점수 조회');
+  });
+
+  it('CTE가 다른 CTE를 읽어도 실제 테이블까지 따라간다', () => {
+    expect(
+      queryLabel('WITH a AS (SELECT * FROM games), b AS (SELECT * FROM a) SELECT * FROM b'),
+    ).toBe('경기 일정 조회');
+  });
+
+  it('WITH ORDINALITY 별칭은 CTE로 보지 않는다', () => {
+    expect(
+      queryLabel(
+        'SELECT u.b FROM request_metrics, unnest(duration_buckets) WITH ORDINALITY AS u(b, ord)',
+      ),
+    ).toBe('서버 지표 조회');
+  });
+
   it('괄호 안 FROM(extract 등)은 본문 테이블보다 앞서지 않는다', () => {
     expect(
       queryLabel(
