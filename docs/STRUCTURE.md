@@ -39,6 +39,7 @@ flowchart TB
     layout["layout<br/>메뉴, 기간 바, 차트, 상태 표시"]
     period["period<br/>조회 기간"]
     format["format<br/>시각, 비율, 등급 표시"]
+    sstatus["scrapeStatus<br/>지금 수집 상태(개요·스크래핑 공용)"]
   end
   features --> shared
 ```
