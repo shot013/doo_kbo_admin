@@ -5,6 +5,7 @@ import {
   DashboardOutlined,
   DatabaseOutlined,
   LogoutOutlined,
+  NotificationOutlined,
   ReloadOutlined,
 } from '@ant-design/icons';
 import { Button, DatePicker, Layout, Menu, Segmented, Space, Tag, Typography, theme } from 'antd';
@@ -13,9 +14,12 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { usePeriod } from '../period/PeriodContext';
 import type { PeriodPreset } from '../period/period';
+import { ScreenErrorBoundary } from './ScreenErrorBoundary';
 import { STAGE_ENABLED } from './stages';
 
 const { Sider, Header, Content } = Layout;
+
+const NO_PERIOD = new Set(['/notices']);
 
 const TITLES: Record<string, string> = {
   '/': '개요',
@@ -23,6 +27,7 @@ const TITLES: Record<string, string> = {
   '/scrape': '스크래핑',
   '/db': 'DB',
   '/app': '앱',
+  '/notices': '앱 공지',
 };
 
 export default function AppLayout() {
@@ -49,8 +54,13 @@ export default function AppLayout() {
       label: <>앱{!STAGE_ENABLED.app && soon}</>,
       disabled: !STAGE_ENABLED.app,
     },
+    ...(STAGE_ENABLED.appNotices
+      ? [{ key: '/notices', icon: <NotificationOutlined />, label: '앱 공지' }]
+      : []),
   ];
   const selected = '/' + (pathname.split('/')[1] ?? '');
+  // 앱 공지는 조회 기간과 무관하므로 기간 선택을 숨긴다.
+  const showPeriod = !NO_PERIOD.has(selected);
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
@@ -92,23 +102,27 @@ export default function AppLayout() {
             {TITLES[selected] ?? ''}
           </Typography.Title>
           <Space wrap>
-            <Segmented<PeriodPreset>
-              value={period.preset}
-              onChange={(v) => v !== 'custom' && setPreset(v)}
-              options={[
-                { label: '오늘', value: 'today' },
-                { label: '7일', value: '7d' },
-                { label: '30일', value: '30d' },
-                { label: '직접 선택', value: 'custom', disabled: true },
-              ]}
-            />
-            <DatePicker.RangePicker
-              id="period-range"
-              value={period.preset === 'custom' ? custom : null}
-              onChange={(r) => r?.[0] && r[1] && setCustom([r[0], r[1]] as [Dayjs, Dayjs])}
-              placeholder={['시작일', '종료일']}
-              allowClear={false}
-            />
+            {showPeriod && (
+              <>
+                <Segmented<PeriodPreset>
+                  value={period.preset}
+                  onChange={(v) => v !== 'custom' && setPreset(v)}
+                  options={[
+                    { label: '오늘', value: 'today' },
+                    { label: '7일', value: '7d' },
+                    { label: '30일', value: '30d' },
+                    { label: '직접 선택', value: 'custom', disabled: true },
+                  ]}
+                />
+                <DatePicker.RangePicker
+                  id="period-range"
+                  value={period.preset === 'custom' ? custom : null}
+                  onChange={(r) => r?.[0] && r[1] && setCustom([r[0], r[1]] as [Dayjs, Dayjs])}
+                  placeholder={['시작일', '종료일']}
+                  allowClear={false}
+                />
+              </>
+            )}
             <Button icon={<ReloadOutlined />} onClick={refresh}>
               새로고침
             </Button>
@@ -118,7 +132,9 @@ export default function AppLayout() {
           </Space>
         </Header>
         <Content style={{ padding: 24, display: 'grid', gap: 16, alignContent: 'start' }}>
-          <Outlet />
+          <ScreenErrorBoundary key={selected}>
+            <Outlet />
+          </ScreenErrorBoundary>
         </Content>
       </Layout>
     </Layout>

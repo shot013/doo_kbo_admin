@@ -74,7 +74,7 @@ async function mockResponse<T>(
   body: unknown,
 ): Promise<T> {
   await new Promise((r) => setTimeout(r, 150));
-  const handler = findMock(path);
-  if (!handler) throw new ApiError(404, `예시 데이터가 없는 경로예요: ${method} ${path}`);
-  return handler(query ?? {}, body) as T;
+  const found = findMock(path);
+  if (!found) throw new ApiError(404, `예시 데이터가 없는 경로예요: ${method} ${path}`);
+  return found.handler(query ?? {}, body, found.params) as T;
 }

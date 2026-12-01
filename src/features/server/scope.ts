@@ -5,13 +5,23 @@ export function parseScope(value: string | null): ApiScope {
   return value === 'all' ? 'all' : 'app';
 }
 
-export const CATEGORY_TAG: Record<ApiCategory, { text: string; color?: string }> = {
+const CATEGORY_TAG: Record<ApiCategory, { text: string; color?: string }> = {
   app: { text: '앱', color: 'green' },
   'app-events': { text: '지표 수집', color: 'cyan' },
   admin: { text: '관리자' },
   ops: { text: '운영', color: 'gold' },
   unmatched: { text: '없는 주소' },
 };
+
+/**
+ * 분류 태그의 글자와 색. 서버가 먼저 배포되므로 화면이 모르는 분류가 올 수 있다.
+ * 그때는 받은 값을 그대로 회색 태그로 보인다.
+ */
+export function categoryTag(category: string): { text: string; color?: string } {
+  return Object.prototype.hasOwnProperty.call(CATEGORY_TAG, category)
+    ? CATEGORY_TAG[category as ApiCategory]
+    : { text: category };
+}
 
 const UNMATCHED_ROUTE = '(unmatched)';
 

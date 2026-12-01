@@ -33,3 +33,13 @@ export function resolvePeriod(
 export function intervalFor(period: Pick<Period, 'from' | 'to'>): Interval {
   return dayjs(period.to).diff(dayjs(period.from), 'hour') <= 72 ? 'hour' : 'day';
 }
+
+/**
+ * 고른 기간을 나타내는 값. 새로고침으로 기간 끝(to)만 지금으로 당겨진 것은 같은 기간으로 본다.
+ * 표의 쪽 번호처럼 "기간을 바꾸면 처음으로" 돌릴 상태의 기준으로 쓴다.
+ */
+export function periodKey(period: Period): string {
+  return period.preset === 'custom'
+    ? `custom|${period.from}|${period.to}`
+    : `${period.preset}|${period.from}`;
+}

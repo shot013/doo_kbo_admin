@@ -14,8 +14,10 @@ import { HealthTag } from '../../shared/layout/HealthTag';
 import { QueryState } from '../../shared/layout/QueryState';
 import { ScrapeStatusAlert } from '../../shared/scrapeStatus/ScrapeStatusAlert';
 import { sourceLabel } from '../../shared/scrapeStatus/labels';
+import { usePageReset } from '../../shared/layout/usePageReset';
 import { usePeriod } from '../../shared/period/PeriodContext';
-import { summarizeSources } from './summary';
+import { periodKey } from '../../shared/period/period';
+import { failingSources, summarizeSources } from './summary';
 import { useScrapeErrors, useScrapeSources, useScrapeTimeseries } from './api';
 import { ScrapeStatusCard } from './ScrapeStatusCard';
 import type { ScrapeError, ScrapeSource } from './types';
@@ -104,8 +106,8 @@ function ErrorTab() {
   const { period, interval } = usePeriod();
   const { token } = theme.useToken();
   const [source, setSource] = useState<string | undefined>();
-  const [page, setPage] = useState(1);
   const range = { from: period.from, to: period.to };
+  const [page, setPage] = usePageReset(`${periodKey(period)}|${source ?? ''}`);
   const series = useScrapeTimeseries({ ...range, interval });
   const sources = useScrapeSources(range);
   const errors = useScrapeErrors({
@@ -125,11 +127,13 @@ function ErrorTab() {
   return (
     <>
       <Card title="소스별 실패 횟수" extra="실패가 있는 소스만">
-        <QueryState query={series} isEmpty={(s) => s.items.length === 0}>
+        <QueryState
+          query={series}
+          isEmpty={(s) => failingSources(s.items).length === 0}
+          emptyText="이 기간에는 실패한 스크래핑이 없어요."
+        >
           {(s) => {
-            const failing = [
-              ...new Set(s.items.filter((i) => i.failureCount > 0).map((i) => i.sourceName)),
-            ];
+            const failing = failingSources(s.items);
             return (
               <TrendChart
                 data={pivotByTime(
@@ -137,6 +141,7 @@ function ErrorTab() {
                   (i) => i.sourceName,
                   (i) => i.failureCount,
                   s.interval,
+                  { range, keys: failing },
                 )}
                 series={failing.map((name, i) => ({
                   key: name,
@@ -157,10 +162,7 @@ function ErrorTab() {
             placeholder="모든 소스"
             style={{ width: 180 }}
             value={source}
-            onChange={(v: string | undefined) => {
-              setSource(v);
-              setPage(1);
-            }}
+            onChange={(v: string | undefined) => setSource(v)}
             options={(sources.data?.items ?? []).map((i) => ({
               value: i.sourceName,
               label: sourceLabel(i.sourceName),

@@ -17,10 +17,12 @@ import {
 import { useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { formatCount, formatKst } from '../../shared/format/format';
-import { pivotByTime, timeLabel } from '../../shared/format/timeseries';
+import { fillBuckets, pivotByTime, timeLabel } from '../../shared/format/timeseries';
 import { TrendChart } from '../../shared/layout/charts';
 import { QueryState } from '../../shared/layout/QueryState';
+import { usePageReset } from '../../shared/layout/usePageReset';
 import { usePeriod } from '../../shared/period/PeriodContext';
+import { periodKey } from '../../shared/period/period';
 import {
   useActionTimeseries,
   useAppActions,
@@ -104,7 +106,12 @@ function StartTab({ filter }: { filter: AppFilter }) {
                 title={d.interval === 'hour' ? '시간대별 시작 · 사용자' : '날짜별 시작 · 사용자'}
               >
                 <TrendChart
-                  data={d.items.map((i) => ({
+                  data={fillBuckets(d.items, range, d.interval, (time) => ({
+                    time,
+                    startCount: 0,
+                    userCount: 0,
+                    newInstallCount: 0,
+                  })).map((i) => ({
                     label: timeLabel(i.time, d.interval),
                     시작: i.startCount,
                     사용자: i.userCount,
@@ -223,6 +230,7 @@ function ActionTab({ filter }: { filter: AppFilter }) {
                       (i) => i.name,
                       (i) => i.count,
                       s.interval,
+                      { range, keys: top },
                     )}
                     series={top.map((name, i) => ({
                       key: name,
@@ -241,8 +249,11 @@ function ActionTab({ filter }: { filter: AppFilter }) {
 }
 
 function ErrorTab({ filter }: { filter: AppFilter }) {
+  const { period } = usePeriod();
   const { range } = useAppQuery(filter);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = usePageReset(
+    `${periodKey(period)}|${filter.appVersion ?? ''}|${filter.platform ?? ''}`,
+  );
   const summary = useAppErrorSummary(range);
   const errors = useAppErrors({ ...range, page, limit: 20 });
   return (
