@@ -52,9 +52,12 @@ const IDENT = '(?:"[^"]+"|[a-z_]\\w*)';
 const TABLE_RE = new RegExp(`^(?:from|into|update|join)\\s+(${IDENT}(?:\\.${IDENT})?)`, 'i');
 const VERB_RE = /^(select|insert|update|delete)\b/i;
 
+const CTE_RE = new RegExp(`^(${IDENT})\\s+as\\s*(?:not\\s+)?(?:materialized\\s+)?\\(`, 'i');
+
 /**
  * 괄호 밖(깊이 0)의 첫 동사와 그 문장의 첫 테이블을 찾는다.
  * WITH 절의 CTE 본문은 괄호 안이라 건너뛰고 본문 문장을 본다.
+ * 본문이 읽는 이름이 CTE(`WITH last AS (...)`)면 그 CTE가 처음 읽는 실제 테이블로 푼다.
  * 본문에 테이블이 없으면(서브쿼리에서만 읽는 경우) 괄호 안의 첫 테이블을 쓴다.
  */
 function scan(sql: string): { verb: string | null; table: string | null } {
@@ -62,24 +65,52 @@ function scan(sql: string): { verb: string | null; table: string | null } {
   let verb: string | null = null;
   let table: string | null = null;
   let anyTable: string | null = null;
+  const cteTables = new Map<string, string | null>();
+  let pendingCte: string | null = null;
+  let openCte: string | null = null;
   for (let i = 0; i < sql.length; i++) {
     const ch = sql[i];
-    if (ch === '(') depth++;
-    else if (ch === ')') depth = Math.max(0, depth - 1);
-    else if (/[a-z]/i.test(ch) && (i === 0 || !/[\w"]/.test(sql[i - 1]))) {
+    if (ch === '(') {
+      depth++;
+      if (depth === 1 && pendingCte !== null) {
+        openCte = pendingCte;
+        pendingCte = null;
+      }
+    } else if (ch === ')') {
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) openCte = null;
+    } else if (/[a-z]/i.test(ch) && (i === 0 || !/[\w"]/.test(sql[i - 1]))) {
       const rest = sql.slice(i);
+      if (depth === 0 && verb === null) {
+        const c = CTE_RE.exec(rest);
+        if (c) {
+          pendingCte = tableName(c[1]);
+          cteTables.set(pendingCte, null);
+          continue;
+        }
+      }
       const v = depth === 0 ? VERB_RE.exec(rest) : null;
       if (v && verb === null) verb = v[1].toLowerCase();
       const t = TABLE_RE.exec(rest);
       if (t) {
         const name = tableName(t[1]);
+        if (openCte !== null && cteTables.get(openCte) === null) cteTables.set(openCte, name);
         anyTable ??= name;
         if (depth === 0 && verb !== null) table ??= name;
       }
       if (verb !== null && table !== null) break;
     }
   }
-  return { verb, table: table ?? anyTable };
+  return { verb, table: resolveCte(table ?? anyTable, cteTables) };
+}
+
+/** CTE 이름을 그 CTE가 읽는 실제 테이블로 바꾼다. CTE가 다른 CTE를 읽으면 따라간다. */
+function resolveCte(name: string | null, cteTables: Map<string, string | null>): string | null {
+  let current = name;
+  for (let hop = 0; current !== null && cteTables.has(current) && hop < 5; hop++) {
+    current = cteTables.get(current) ?? null;
+  }
+  return current;
 }
 
 export function queryFeature(sql: string): QueryFeature {
