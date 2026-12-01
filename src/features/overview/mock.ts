@@ -42,7 +42,7 @@ registerMocks({
         {
           source: 'scrape',
           occurredAt: minutesAgo(55),
-          title: 'KBO 박스스코어',
+          title: 'naver-box-score',
           message: 'Service Unavailable · 3회 재시도 후 실패',
         },
         {
@@ -54,7 +54,7 @@ registerMocks({
         {
           source: 'scrape',
           occurredAt: minutesAgo(180),
-          title: '네이버 일정',
+          title: 'kbo-schedule',
           message: '파싱 실패: 표 구조 변경 (td 개수 7 → 8)',
         },
         {
