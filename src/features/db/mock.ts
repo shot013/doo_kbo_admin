@@ -5,7 +5,7 @@ import type { DbQueriesResponse, DbSortBy, DbTimeseries, QueryStat } from './typ
 const RAW: [string, string, number, number, number][] = [
   [
     '-8123456789012345678',
-    'SELECT s.*, g.home_team, g.away_team FROM game_summaries s JOIN games g ON g.id = s.game_id WHERE s.game_id = $1',
+    'SELECT "GameStat".* FROM "game_stats" "GameStat" INNER JOIN "games" "Game" ON "Game"."id" = "GameStat"."game_id" WHERE "GameStat"."game_id" = $1',
     9804,
     48,
     1820,
@@ -19,7 +19,7 @@ const RAW: [string, string, number, number, number][] = [
   ],
   [
     '771029384756102938',
-    'SELECT * FROM player_stats WHERE season = $1 ORDER BY avg DESC LIMIT $2',
+    'SELECT * FROM season_batting_stats WHERE season_year = $1 ORDER BY avg DESC LIMIT $2',
     7455,
     11,
     340,

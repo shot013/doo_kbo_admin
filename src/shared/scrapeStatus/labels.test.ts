@@ -27,6 +27,7 @@ const item = (p: Partial<ScrapeStatusItem>): ScrapeStatusItem => ({
 describe('scrape status labels', () => {
   it('소스 이름을 한국어로, 모르는 이름은 그대로', () => {
     expect(sourceLabel('kbo-team-rank')).toBe('팀 순위');
+    expect(sourceLabel('kbo-player-movements')).toBe('선수 이동');
     expect(sourceLabel('new-source')).toBe('new-source');
   });
 
