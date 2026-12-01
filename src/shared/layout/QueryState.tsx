@@ -6,10 +6,12 @@ import type { ReactNode } from 'react';
 export function QueryState<T>({
   query,
   isEmpty,
+  emptyText = '이 기간에는 데이터가 없어요.',
   children,
 }: {
   query: UseQueryResult<T>;
   isEmpty?: (data: T) => boolean;
+  emptyText?: string;
   children: (data: T) => ReactNode;
 }) {
   if (query.isPending) return <Skeleton active />;
@@ -27,6 +29,6 @@ export function QueryState<T>({
         }
       />
     );
-  if (isEmpty?.(query.data)) return <Empty description="이 기간에는 데이터가 없어요." />;
+  if (isEmpty?.(query.data)) return <Empty description={emptyText} />;
   return children(query.data);
 }

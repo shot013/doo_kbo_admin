@@ -27,11 +27,12 @@ export function formatCount(n: number | null | undefined): string {
   return n.toLocaleString('ko-KR');
 }
 
-export type Health = 'ok' | 'warn' | 'bad';
+/** none: 요청이나 실행이 없어 판단할 값이 없다. 멈춘 것과 정상을 구분하려고 따로 둔다. */
+export type Health = 'none' | 'ok' | 'warn' | 'bad';
 
 /** 스크래핑 성공률 등급: 95% 이상 정상, 80% 이상 주의, 그 아래 오류. */
 export function successHealth(rate: number | null): Health {
-  if (rate === null) return 'ok';
+  if (rate === null) return 'none';
   if (rate >= 0.95) return 'ok';
   if (rate >= 0.8) return 'warn';
   return 'bad';
@@ -39,11 +40,21 @@ export function successHealth(rate: number | null): Health {
 
 /** API 오류율(5xx) 등급: 1% 미만 정상, 5% 미만 주의, 그 이상 오류. */
 export function errorRateHealth(rate: number | null): Health {
-  if (rate === null) return 'ok';
+  if (rate === null) return 'none';
   if (rate < 0.01) return 'ok';
   if (rate < 0.05) return 'warn';
   return 'bad';
 }
 
-export const healthColor: Record<Health, string> = { ok: 'success', warn: 'warning', bad: 'error' };
-export const healthLabel: Record<Health, string> = { ok: '정상', warn: '주의', bad: '오류' };
+export const healthColor: Record<Health, string> = {
+  none: 'default',
+  ok: 'success',
+  warn: 'warning',
+  bad: 'error',
+};
+export const healthLabel: Record<Health, string> = {
+  none: '데이터 없음',
+  ok: '정상',
+  warn: '주의',
+  bad: '오류',
+};

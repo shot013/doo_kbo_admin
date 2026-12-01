@@ -13,7 +13,7 @@ import {
 } from 'antd';
 import { useState } from 'react';
 import { formatCount, formatMs } from '../../shared/format/format';
-import { timeLabel } from '../../shared/format/timeseries';
+import { fillBuckets, timeLabel } from '../../shared/format/timeseries';
 import { TrendChart } from '../../shared/layout/charts';
 import { QueryState } from '../../shared/layout/QueryState';
 import { usePeriod } from '../../shared/period/PeriodContext';
@@ -48,10 +48,18 @@ function SelectedQuery({ query }: { query: QueryStat }) {
         {(s) => (
           <TrendChart
             height={220}
-            data={s.items.map((i) => ({
+            // 실행이 없던 구간은 평균이 없으므로 0이 아니라 빈 칸으로 두어 선을 끊는다.
+            data={fillBuckets(s.items, period, s.interval, (time) => ({
+              time,
+              calls: 0,
+              avgMs: null,
+              maxMs: null,
+              totalMs: 0,
+            })).map((i) => ({
               label: timeLabel(i.time, s.interval),
-              평균: i.avgMs ?? 0,
+              평균: i.avgMs,
             }))}
+            allowDecimals
             series={[{ key: '평균', name: '평균 실행(ms)', color: token.colorWarning }]}
             yFormatter={(v) => formatMs(v)}
           />

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { summarizeSources } from './summary';
+import { failingSources, summarizeSources } from './summary';
 
 const base = {
   failureCount: 0,
@@ -20,5 +20,17 @@ describe('summarizeSources', () => {
   });
   it('실행이 없으면 비율은 null', () => {
     expect(summarizeSources([]).successRate).toBeNull();
+  });
+});
+
+describe('failingSources', () => {
+  it('실패가 있는 소스만 한 번씩 고른다', () => {
+    const rows = [
+      { sourceName: 'a', failureCount: 0 },
+      { sourceName: 'b', failureCount: 2 },
+      { sourceName: 'b', failureCount: 1 },
+      { sourceName: 'c', failureCount: 1 },
+    ];
+    expect(failingSources(rows)).toEqual(['b', 'c']);
   });
 });
