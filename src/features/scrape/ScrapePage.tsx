@@ -12,11 +12,14 @@ import { pivotByTime } from '../../shared/format/timeseries';
 import { TrendChart } from '../../shared/layout/charts';
 import { HealthTag } from '../../shared/layout/HealthTag';
 import { QueryState } from '../../shared/layout/QueryState';
+import { ScrapeStatusAlert } from '../../shared/scrapeStatus/ScrapeStatusAlert';
+import { sourceLabel } from '../../shared/scrapeStatus/labels';
 import { usePageReset } from '../../shared/layout/usePageReset';
 import { usePeriod } from '../../shared/period/PeriodContext';
 import { periodKey } from '../../shared/period/period';
 import { failingSources, summarizeSources } from './summary';
 import { useScrapeErrors, useScrapeSources, useScrapeTimeseries } from './api';
+import { ScrapeStatusCard } from './ScrapeStatusCard';
 import type { ScrapeError, ScrapeSource } from './types';
 
 function SourcesTab() {
@@ -58,7 +61,7 @@ function SourcesTab() {
                 pagination={false}
                 scroll={{ x: 'max-content' }}
                 columns={[
-                  { title: '소스', dataIndex: 'sourceName' },
+                  { title: '소스', dataIndex: 'sourceName', render: sourceLabel },
                   { title: '호출', dataIndex: 'runCount', align: 'right', render: formatCount },
                   {
                     title: '성공률',
@@ -142,7 +145,7 @@ function ErrorTab() {
                 )}
                 series={failing.map((name, i) => ({
                   key: name,
-                  name,
+                  name: sourceLabel(name),
                   color: palette[i % palette.length],
                 }))}
               />
@@ -162,7 +165,7 @@ function ErrorTab() {
             onChange={(v: string | undefined) => setSource(v)}
             options={(sources.data?.items ?? []).map((i) => ({
               value: i.sourceName,
-              label: i.sourceName,
+              label: sourceLabel(i.sourceName),
             }))}
           />
         }
@@ -188,7 +191,7 @@ function ErrorTab() {
                   width: 120,
                   render: (v: string) => formatKst(v),
                 },
-                { title: '소스', dataIndex: 'sourceName', width: 150 },
+                { title: '소스', dataIndex: 'sourceName', width: 150, render: sourceLabel },
                 {
                   title: 'HTTP',
                   dataIndex: 'httpStatusCode',
@@ -219,6 +222,8 @@ export default function ScrapePage() {
           label: '모듈별 현황',
           children: (
             <div style={{ display: 'grid', gap: 16 }}>
+              <ScrapeStatusAlert variant="scrape" />
+              <ScrapeStatusCard />
               <SourcesTab />
             </div>
           ),
