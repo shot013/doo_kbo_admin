@@ -52,6 +52,11 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     redirectOnUnauthorized = true,
   } = options;
   if (import.meta.env.VITE_USE_MOCK === 'true') return mockResponse<T>(path, method, query, body);
+  if (!baseUrl)
+    throw new ApiError(
+      NETWORK_ERROR,
+      'API 주소 설정(VITE_API_BASE_URL)이 없어요. .env를 확인하거나 VITE_USE_MOCK=true로 띄워 주세요.',
+    );
   const headers: Record<string, string> = { Accept: 'application/json' };
   const token = tokenStorage.get();
   if (token) headers.Authorization = `Bearer ${token}`;

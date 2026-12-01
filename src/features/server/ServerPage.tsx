@@ -26,6 +26,7 @@ import { fillBuckets, pivotByTime, timeLabel } from '../../shared/format/timeser
 import { TrendChart } from '../../shared/layout/charts';
 import { HealthTag } from '../../shared/layout/HealthTag';
 import { QueryState } from '../../shared/layout/QueryState';
+import { pickTab } from '../../shared/layout/tabs';
 import { usePageReset } from '../../shared/layout/usePageReset';
 import { usePeriod } from '../../shared/period/PeriodContext';
 import { periodKey } from '../../shared/period/period';
@@ -147,7 +148,7 @@ function ApiTab({ scope }: { scope: ApiScope }) {
                       </Col>
                     </Row>
                     <Typography.Text type="secondary">
-                      직접 접속은 구버전 앱이에요. 거의 0이 되면 3651 포트 잠금을 검토합니다.
+                      직접 접속은 구버전 앱이에요. 거의 0이 되면 3651 포트 잠금을 검토해요.
                     </Typography.Text>
                   </Space>
                 </Card>
@@ -327,7 +328,7 @@ function ErrorTab({ scope }: { scope: ApiScope }) {
 
 export default function ServerPage() {
   const [params, setParams] = useSearchParams();
-  const tab = params.get('tab') ?? 'api';
+  const tab = pickTab(params.get('tab'), ['api', 'errors']);
   const scope = parseScope(params.get('scope'));
   const update = (next: { tab?: string; scope?: ApiScope }) =>
     setParams({ tab: next.tab ?? tab, scope: next.scope ?? scope });

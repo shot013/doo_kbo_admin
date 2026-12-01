@@ -1,4 +1,4 @@
-import { Card, Col, Row, Select, Statistic, Table, Tabs, Tag, theme } from 'antd';
+import { Card, Col, Row, Select, Statistic, Table, Tabs, theme } from 'antd';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -15,6 +15,7 @@ import { HealthTag } from '../../shared/layout/HealthTag';
 import { QueryState } from '../../shared/layout/QueryState';
 import { ScrapeStatusAlert } from '../../shared/scrapeStatus/ScrapeStatusAlert';
 import { sourceLabel } from '../../shared/scrapeStatus/labels';
+import { pickTab, withTab } from '../../shared/layout/tabs';
 import { usePageReset } from '../../shared/layout/usePageReset';
 import { usePeriod } from '../../shared/period/PeriodContext';
 import { periodKey } from '../../shared/period/period';
@@ -63,7 +64,7 @@ function SourcesTab() {
                 scroll={{ x: 'max-content' }}
                 columns={[
                   { title: '소스', dataIndex: 'sourceName', render: sourceLabel },
-                  { title: '호출', dataIndex: 'runCount', align: 'right', render: formatCount },
+                  { title: '실행', dataIndex: 'runCount', align: 'right', render: formatCount },
                   {
                     title: '성공률',
                     dataIndex: 'successRate',
@@ -123,6 +124,10 @@ function ErrorTab() {
     token.colorPrimary,
     token['purple-6'],
     token['cyan-6'],
+    token['magenta-6'],
+    token['geekblue-6'],
+    token['lime-6'],
+    token['volcano-6'],
   ];
 
   return (
@@ -194,14 +199,6 @@ function ErrorTab() {
                 },
                 { title: '소스', dataIndex: 'sourceName', width: 150, render: sourceLabel },
                 {
-                  title: 'HTTP',
-                  dataIndex: 'httpStatusCode',
-                  width: 80,
-                  render: (v: number | null) => (
-                    <Tag color={v && v >= 400 ? 'error' : 'warning'}>{v ?? '-'}</Tag>
-                  ),
-                },
-                {
                   title: '오류 메시지',
                   dataIndex: 'errorMessage',
                   ellipsis: true,
@@ -220,12 +217,12 @@ export default function ScrapePage() {
   const [params, setParams] = useSearchParams();
   return (
     <Tabs
-      activeKey={params.get('tab') ?? 'sources'}
-      onChange={(k) => setParams({ tab: k })}
+      activeKey={pickTab(params.get('tab'), ['sources', 'errors'])}
+      onChange={(k) => setParams(withTab(params, k))}
       items={[
         {
           key: 'sources',
-          label: '모듈별 현황',
+          label: '소스별 현황',
           children: (
             <div style={{ display: 'grid', gap: 16 }}>
               <ScrapeStatusAlert variant="scrape" />

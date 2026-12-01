@@ -10,6 +10,7 @@ import {
 } from '@ant-design/icons';
 import { Alert, Button, DatePicker, Layout, Menu, Segmented, Space, Typography, theme } from 'antd';
 import type { Dayjs } from 'dayjs';
+import { useEffect } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { usePeriod } from '../period/PeriodContext';
@@ -52,6 +53,13 @@ export default function AppLayout() {
   // 앱 공지는 조회 기간과 무관하므로 기간 선택을 숨긴다.
   const showPeriod = !NO_PERIOD.has(selected);
 
+  const title = TITLES[selected] ?? '';
+
+  // 탭을 여러 개 열어도 구분되게 브라우저 탭 제목에 화면 이름을 넣는다.
+  useEffect(() => {
+    document.title = title ? `${title} · 두식 관리자` : '두식 관리자';
+  }, [title]);
+
   return (
     <Layout style={{ minHeight: '100vh' }}>
       <Sider breakpoint="lg" collapsedWidth={0} width={208}>
@@ -89,7 +97,7 @@ export default function AppLayout() {
           }}
         >
           <Typography.Title level={4} style={{ margin: 0 }}>
-            {TITLES[selected] ?? ''}
+            {title}
           </Typography.Title>
           <Space wrap>
             {showPeriod && (

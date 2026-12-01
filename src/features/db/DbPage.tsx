@@ -202,6 +202,8 @@ export default function DbPage() {
                         percent={sharePercent(v)}
                         size="small"
                         status={isHeavyShare(v) ? 'exception' : 'normal'}
+                        // exception 상태는 기본으로 숫자 대신 ✕를 그려서, 가장 무거운 쿼리의 비중이 안 보인다.
+                        format={(p) => `${p}%`}
                       />
                     ),
                   },
