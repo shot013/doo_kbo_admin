@@ -5,6 +5,7 @@ import 'dayjs/locale/ko';
 import { useEffect, useState } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import AppPage from './features/app/AppPage';
+import AppNoticesPage from './features/appNotices/AppNoticesPage';
 import { AuthProvider } from './shared/auth/AuthContext';
 import LoginPage from './features/auth/LoginPage';
 import { RequireAuth } from './shared/auth/RequireAuth';
@@ -52,6 +53,7 @@ export function AppRoutes() {
           <Route path="scrape" element={<ScrapePage />} />
           {STAGE_ENABLED.db && <Route path="db" element={<DbPage />} />}
           {STAGE_ENABLED.app && <Route path="app" element={<AppPage />} />}
+          {STAGE_ENABLED.appNotices && <Route path="notices" element={<AppNoticesPage />} />}
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

@@ -11,6 +11,7 @@ import { queryLabel } from '../../shared/format/sql';
 import { HealthTag } from '../../shared/layout/HealthTag';
 import { QueryState } from '../../shared/layout/QueryState';
 import { STAGE_ENABLED } from '../../shared/layout/stages';
+import { AppNoticeAlert } from '../../shared/appNotices/AppNoticeAlert';
 import { ScrapeStatusAlert } from '../../shared/scrapeStatus/ScrapeStatusAlert';
 import { sourceLabel } from '../../shared/scrapeStatus/labels';
 import { usePeriod } from '../../shared/period/PeriodContext';
@@ -35,6 +36,7 @@ export default function OverviewPage() {
 
   return (
     <>
+      <AppNoticeAlert variant="overview" />
       <ScrapeStatusAlert variant="overview" />
       <QueryState query={q}>
         {(d) => (

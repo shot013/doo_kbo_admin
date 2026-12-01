@@ -9,6 +9,8 @@ describe('screenLabel / actionLabel', () => {
     expect(actionLabel('attendance_check')).toBe('직관 체크');
     expect(actionLabel('unknown_action')).toBe('unknown_action');
     expect(actionLabel('favorite_team_set')).toBe('MY팀 설정');
+    expect(actionLabel('entry_notice_shown')).toBe('진입 공지 노출');
+    expect(actionLabel('entry_notice_confirm')).toBe('진입 공지 확인');
     expect(errorLabel('uncaught_error')).toBe('처리되지 않은 오류');
     expect(errorLabel('new_error')).toBe('new_error');
   });

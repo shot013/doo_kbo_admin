@@ -23,6 +23,8 @@ const ACTION_LABELS: Record<string, string> = {
   attendance_uncheck: '직관 해제',
   favorite_team_set: 'MY팀 설정',
   favorite_team_clear: 'MY팀 해제',
+  entry_notice_shown: '진입 공지 노출',
+  entry_notice_confirm: '진입 공지 확인',
 };
 
 const ERROR_LABELS: Record<string, string> = {
