@@ -1,5 +1,6 @@
 // 미리보기 폰은 관리자 웹이 아니라 앱 화면을 흉내 내므로 Ant Design 토큰 대신 앱의 색을 쓴다.
-// 값은 doo_kbo_app lib/core/theme/app_colors.dart의 AppColors와 같다(예상도 생성기와 같은 값). 앱 색이 바뀌면 함께 고친다.
+// background~navActive는 doo_kbo_app lib/core/theme/app_colors.dart의 AppColors와 같고, textSoft·dim·frame·shadow는 예상도 생성기의
+// 그리기용 값이다. 앱 색이 바뀌면 함께 고친다. 관리자 화면 자체의 색은 여기 두지 않고 theme.useToken()을 쓴다.
 export const PHONE = {
   background: '#0C1E38',
   surface: '#1B2C4D',
