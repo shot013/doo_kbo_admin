@@ -4,9 +4,10 @@
 
 ## 흐름
 
-1. 기능 PR은 `develop`으로 스쿼시 머지한다. CI만 돌고 배포되지 않는다.
-2. 릴리스는 `develop` → `main` PR. `main`에 머지되면 `Deploy GitHub Pages` 워크플로가 빌드하고 배포한다.
-3. 배포 뒤 Actions 실행 결과와 Pages 주소에서 로그인 화면이 열리는지 확인한다.
+1. 기능 PR은 `npm run verify`와 react-reviewer 검토를 거쳐 `develop`으로 스쿼시 머지한다. CI는 돌지 않고 배포되지 않는다.
+2. 릴리스 PR(`develop` → `main`)에서 CI가 돈다.
+3. 릴리스는 `develop` → `main` PR. `main`에 머지되면 `Deploy GitHub Pages` 워크플로가 빌드하고 배포한다.
+4. 배포 뒤 Actions 실행 결과와 Pages 주소에서 로그인 화면이 열리는지 확인한다.
 
 수동 재배포: Actions → Deploy GitHub Pages → Run workflow (branch `main`).
 
