@@ -170,11 +170,12 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  pr["기능 PR → develop"] --> ci["CI<br/>포맷 → 린트 → 테스트 → 빌드"]
-  ci -->|"스쿼시 머지"| dev["develop"]
+  pr["기능 PR → develop"] --> review["npm run verify + react-reviewer<br/>(CI 없음)"]
+  review -->|"스쿼시 머지"| dev["develop"]
   dev --> rel["릴리스 PR → main"]
+  rel --> ci["CI<br/>포맷 → 린트 → 테스트 → 빌드"]
   rel -->|"머지"| deploy["Deploy GitHub Pages 워크플로<br/>저장소 변수 VITE_API_BASE_URL로 빌드"]
   deploy --> live["https://shot013.github.io/doo_kbo_admin/"]
 ```
 
-`develop`에 머지해도 배포되지 않는다. `main`에 머지될 때만 GitHub Pages로 배포된다. 자세한 절차와 처음 설정은 `docs/DEPLOY.md`.
+`develop`으로 가는 PR에서는 CI가 돌지 않는다. `develop`에 머지해도 배포되지 않는다. `main`에 머지될 때만 GitHub Pages로 배포된다. 자세한 절차와 처음 설정은 `docs/DEPLOY.md`.
