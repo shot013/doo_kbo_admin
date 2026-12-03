@@ -28,22 +28,22 @@ model: inherit
 
 ## 관리자 웹 규칙
 
-| ID   | 대상                                                     | 위반으로 판정하는 경우                                                                                                                        | 심각도 |
-| ---- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| A-01 | `features/*/*Page.tsx`, `features/*/sections/*`          | 화면이 기능의 `types.ts`에 없는 응답 필드를 씀. `types.ts`는 지라 KAN-40 명세와 같아야 함                                                     | 차단   |
-| A-02 | `features/*/types.ts`                                    | 응답 형식을 바꿨는데 같은 기능의 `api.ts`·`mock.ts`가 같은 diff에 없음                                                                        | 차단   |
-| A-03 | 화면 파일                                                | `useQuery`나 `apiRequest`를 직접 부름. 화면은 자기 기능 `api.ts`의 훅만 씀                                                                    | 차단   |
-| A-04 | `features/*/api.ts`                                      | 쿼리 키가 `{기능}Keys` 팩토리를 쓰지 않음, 또는 요청에 들어가는 파라미터가 키에 빠짐(기간을 바꿔도 다시 받지 않음)                            | 차단   |
-| A-05 | `App.tsx`, `shared/layout/AppLayout.tsx`, `src/mocks.ts` | 새 화면이 세 곳 중 한 곳이라도 빠짐, 또는 지표 라우트가 `RequireAuth` 밖                                                                      | 차단   |
-| A-06 | 화면, 훅                                                 | 조회 기간을 `usePeriod()`가 아닌 곳에서 만듦(`dayjs()`로 직접 계산 등)                                                                        | 차단   |
-| A-07 | 화면                                                     | 서버 ISO 시각을 `formatKst` 없이 보이거나 `dayjs(...).format`을 직접 씀                                                                       | 차단   |
-| A-08 | `*.tsx`                                                  | 비율·등급·묶음·정렬 같은 표시용 계산이 컴포넌트 안에 있음(`.reduce`, 나눗셈 비율, 임계값 비교). 기능 폴더의 가공 함수 파일로 옮기고 T-01 적용 | 차단   |
-| A-09 | 화면                                                     | 쿼리 결과를 `QueryState` 없이 그림(로딩·오류·빈 상태 누락)                                                                                    | 차단   |
-| A-10 | `*.tsx`, `shared/layout/charts.tsx`                      | `#`hex, `rgb(`, `'red'` 같은 색 값을 직접 씀. `theme.useToken()` 토큰이나 antd 상태 이름(`success`/`warning`/`error`)만 허용                  | 차단   |
-| A-11 | `src/**`, `.github/workflows/*`                          | `import.meta.env.VITE_API_BASE_URL`이 아닌 API 주소, `VITE_`로 노출되는 비밀 값                                                               | 차단   |
-| A-12 | 화면 문구                                                | 해요체가 아님("~합니다", "~함")                                                                                                               | 권고   |
-| A-13 | `*Page.tsx`                                              | 250줄을 넘김. 카드·표·차트 묶음을 `features/{기능}/sections/*.tsx`로 나눔                                                                     | 권고   |
-| A-14 | 서버가 아직 없는 화면                                    | `shared/layout/stages.ts`로 막지 않음                                                                                                         | 권고   |
+| ID   | 대상                                                     | 위반으로 판정하는 경우                                                                                                                          | 심각도 |
+| ---- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| A-01 | `features/*/*Page.tsx`, `features/*/sections/*`          | 화면이 기능의 `types.ts`에 없는 응답 필드를 씀. `types.ts`는 머리 주석에 적힌 지라 명세와 같아야 함                                             | 차단   |
+| A-02 | `features/*/types.ts`                                    | 응답 형식을 바꿨는데 같은 기능의 `api.ts`·`mock.ts`가 같은 diff에 없음                                                                          | 차단   |
+| A-03 | 화면 파일                                                | `useQuery`나 `apiRequest`를 직접 부름. 화면은 자기 기능 `api.ts`의 훅만 씀                                                                      | 차단   |
+| A-04 | `features/*/api.ts`                                      | 쿼리 키가 `{기능}Keys` 팩토리를 쓰지 않음, 또는 요청에 들어가는 파라미터가 키에 빠짐(기간을 바꿔도 다시 받지 않음)                              | 차단   |
+| A-05 | `App.tsx`, `shared/layout/AppLayout.tsx`, `src/mocks.ts` | 새 화면이 세 곳 중 한 곳이라도 빠짐, 또는 지표 라우트가 `RequireAuth` 밖                                                                        | 차단   |
+| A-06 | 화면, 훅                                                 | 조회 기간을 `usePeriod()`가 아닌 곳에서 만듦(`dayjs()`로 직접 계산 등)                                                                          | 차단   |
+| A-07 | 화면                                                     | 서버 ISO 시각을 `formatKst` 없이 보이거나 `dayjs(...).format`을 직접 씀                                                                         | 차단   |
+| A-08 | `*.tsx`                                                  | 비율·등급·묶음·정렬 같은 표시용 계산이 컴포넌트 안에 있음(`.reduce`, 나눗셈 비율, 임계값 비교). 기능 폴더의 가공 함수 파일로 옮기고 T-01 적용   | 차단   |
+| A-09 | 화면                                                     | 쿼리 결과를 `QueryState` 없이 그림(로딩·오류·빈 상태 누락)                                                                                      | 차단   |
+| A-10 | `*.tsx`, `shared/layout/charts.tsx`                      | `#`hex, `rgb(` 같은 색 값을 직접 씀. `theme.useToken()` 토큰, antd 상태 이름(`success`/`warning`/`error`), antd 프리셋 색 이름(`red` 등)만 허용 | 차단   |
+| A-11 | `src/**`, `.github/workflows/*`                          | `import.meta.env.VITE_API_BASE_URL`이 아닌 API 주소, `VITE_`로 노출되는 비밀 값                                                                 | 차단   |
+| A-12 | 화면 문구                                                | 해요체가 아님("~합니다", "~함")                                                                                                                 | 권고   |
+| A-13 | `*Page.tsx`                                              | 250줄을 넘김. 카드·표·차트 묶음을 `features/{기능}/sections/*.tsx`로 나눔                                                                       | 권고   |
+| A-14 | 서버가 아직 없는 화면                                    | `shared/layout/stages.ts`로 막지 않음                                                                                                           | 권고   |
 
 ## 결과 형식
 

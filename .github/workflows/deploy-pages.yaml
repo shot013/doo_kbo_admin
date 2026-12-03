@@ -26,7 +26,8 @@ jobs:
       - run: npm ci
       - name: API 주소 확인
         run: test -n "${{ vars.VITE_API_BASE_URL }}" || (echo "저장소 변수 VITE_API_BASE_URL이 없습니다" && exit 1)
-      - run: npm run build
+      # CI 결과를 기다리지 않으므로 배포 전에 같은 검사(포맷, 린트, 테스트, 빌드)를 다시 돌린다.
+      - run: npm run verify
         env:
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
       - uses: actions/upload-pages-artifact@v3

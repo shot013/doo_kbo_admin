@@ -59,7 +59,7 @@ flowchart LR
   mock["mock.ts<br/>예시 데이터"] --> types
 ```
 
-화면은 자기 기능의 `api.ts` 훅만 부르고, 훅이 `apiRequest`로 서버를 호출한다. 응답 모양은 `types.ts`에 서버 명세(지라 KAN-40, DB는 KAN-41 댓글) 그대로 적는다.
+화면은 자기 기능의 `api.ts` 훅만 부르고, 훅이 `apiRequest`로 서버를 호출한다. 응답 모양은 `types.ts`에 서버 명세 그대로 적고, 명세가 있는 지라 키(KAN-40, 41, 43, 72)를 파일 머리 주석에 둔다.
 
 ## 3. 로그인 흐름
 
