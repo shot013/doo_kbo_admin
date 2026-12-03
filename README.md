@@ -15,17 +15,18 @@
 
 ## 화면
 
-<!-- 스크린샷을 넣을 때: docs/images/에 파일을 두고 칸의 글자를 <img src="docs/images/파일명.png" width="400" alt="화면 이름" />로 바꾼다. -->
 <table>
   <tr>
-    <td align="center" width="50%">(스크린샷 자리)<br />개요</td>
-    <td align="center" width="50%">(스크린샷 자리)<br />앱 공지</td>
+    <td align="center" width="50%"><img src="docs/images/admin-overview.png" width="400" alt="개요 화면" /><br />개요</td>
+    <td align="center" width="50%"><img src="docs/images/admin-entry-notice.png" width="400" alt="앱 공지 화면" /><br />앱 공지</td>
   </tr>
   <tr>
-    <td align="center" width="50%">(스크린샷 자리)<br />스크래핑</td>
-    <td align="center" width="50%">(스크린샷 자리)<br />앱</td>
+    <td align="center" width="50%"><img src="docs/images/admin-scrape.png" width="400" alt="스크래핑 화면" /><br />스크래핑</td>
+    <td align="center" width="50%"><img src="docs/images/admin-app.png" width="400" alt="앱 화면" /><br />앱</td>
   </tr>
 </table>
+
+화면은 예시 데이터 모드(`VITE_USE_MOCK=true`)로 띄운 것이라 숫자는 실제 운영 값이 아닙니다.
 
 | 화면     | 보는 것                                                                                   |
 | -------- | ----------------------------------------------------------------------------------------- |
