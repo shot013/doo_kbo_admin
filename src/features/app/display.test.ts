@@ -5,6 +5,7 @@ import {
   errorScreenLabel,
   errorTypeColor,
   osLabel,
+  platformLabel,
   screenLabel,
   toShares,
 } from './display';
@@ -87,5 +88,13 @@ describe('오류 화면과 OS 표시', () => {
   it('OS 버전이 비어도 null이라고 보이지 않는다', () => {
     expect(osLabel('android', null)).toBe('Android (버전 정보 없음)');
     expect(osLabel('ios', '18.1')).toBe('iOS 18.1');
+  });
+});
+
+describe('platformLabel', () => {
+  it('알려진 플랫폼은 표기 이름으로, 모르는 플랫폼은 원본으로 보인다', () => {
+    expect(platformLabel('ios')).toBe('iOS');
+    expect(platformLabel('android')).toBe('Android');
+    expect(platformLabel('web')).toBe('web');
   });
 });
