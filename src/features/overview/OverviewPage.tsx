@@ -89,7 +89,7 @@ export default function OverviewPage() {
               {STAGE_ENABLED.app && d.app && (
                 <Col xs={12} lg={6}>
                   <Card>
-                    <Statistic title="앱 오류" value={formatCount(d.app.errorCount)} />
+                    <Statistic title="앱 오류(고른 기간)" value={formatCount(d.app.errorCount)} />
                   </Card>
                 </Col>
               )}
@@ -100,7 +100,7 @@ export default function OverviewPage() {
             >
               <Table
                 size="middle"
-                rowKey={(r) => `${r.source}-${r.occurredAt}`}
+                rowKey={(r) => `${r.source}-${r.occurredAt}-${r.title}-${r.message ?? ''}`}
                 pagination={false}
                 dataSource={d.recentErrors}
                 locale={{ emptyText: '이 기간에는 오류가 없어요.' }}

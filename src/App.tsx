@@ -31,8 +31,10 @@ const queryClient = new QueryClient({
 });
 
 function useDarkMode(): boolean {
-  const mq =
-    typeof window !== 'undefined' ? window.matchMedia?.('(prefers-color-scheme: dark)') : undefined;
+  // matchMedia는 부를 때마다 새 객체를 돌려주므로 한 번만 만들어 감시를 계속 다시 붙이지 않는다.
+  const [mq] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia?.('(prefers-color-scheme: dark)') : undefined,
+  );
   const [dark, setDark] = useState(mq?.matches ?? false);
   useEffect(() => {
     if (!mq) return;

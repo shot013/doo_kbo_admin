@@ -20,6 +20,7 @@ import { formatCount, formatKst } from '../../shared/format/format';
 import { fillBuckets, pivotByTime, timeLabel } from '../../shared/format/timeseries';
 import { TrendChart } from '../../shared/layout/charts';
 import { QueryState } from '../../shared/layout/QueryState';
+import { pickTab, withTab } from '../../shared/layout/tabs';
 import { usePageReset } from '../../shared/layout/usePageReset';
 import { usePeriod } from '../../shared/period/PeriodContext';
 import { periodKey } from '../../shared/period/period';
@@ -47,7 +48,7 @@ import {
 import type { ActionStat, AppError, AppFilter, ScreenStat } from './types';
 
 const grid = { display: 'grid', gap: 16 } as const;
-const CRASHLYTICS_URL = 'https://console.firebase.google.com/';
+const CRASHLYTICS_URL = 'https://console.firebase.google.com/project/jikgwan-86f88/crashlytics';
 
 /** 화면마다 기간과 앱 버전·플랫폼 필터를 합친 조회 조건. */
 function useAppQuery(filter: AppFilter) {
@@ -128,21 +129,25 @@ function StartTab({ filter }: { filter: AppFilter }) {
             </Col>
             <Col xs={24} xl={8}>
               <Card title="앱 버전 · OS" style={{ height: '100%' }}>
+                <Typography.Text strong>앱 버전</Typography.Text>
                 <Share
-                  items={[
-                    ...toShares(
-                      d.versions,
-                      (v) => v.appVersion,
-                      (v) => v.userCount,
-                      3,
-                    ),
-                    ...toShares(
-                      d.osVersions,
-                      (o) => osLabel(o.platform, o.osVersion),
-                      (o) => o.userCount,
-                      2,
-                    ),
-                  ]}
+                  items={toShares(
+                    d.versions,
+                    (v) => v.appVersion,
+                    (v) => v.userCount,
+                    3,
+                  )}
+                />
+                <Typography.Text strong style={{ display: 'block', marginTop: 16 }}>
+                  OS
+                </Typography.Text>
+                <Share
+                  items={toShares(
+                    d.osVersions,
+                    (o) => osLabel(o.platform, o.osVersion),
+                    (o) => o.userCount,
+                    2,
+                  )}
                 />
               </Card>
             </Col>
@@ -224,7 +229,11 @@ function ActionTab({ filter }: { filter: AppFilter }) {
             </Card>
           </Col>
           <Col xs={24} xl={14}>
-            <Card title="날짜별 추이" extra="상위 2개" style={{ height: '100%' }}>
+            <Card
+              title={interval === 'hour' ? '시간대별 추이' : '날짜별 추이'}
+              extra="상위 2개"
+              style={{ height: '100%' }}
+            >
               <QueryState query={series} isEmpty={(s) => s.items.length === 0}>
                 {(s) => (
                   <TrendChart
@@ -386,8 +395,8 @@ export default function AppPage() {
     <div style={grid}>
       <FilterBar filter={filter} onChange={setFilter} />
       <Tabs
-        activeKey={params.get('tab') ?? 'start'}
-        onChange={(k) => setParams({ tab: k })}
+        activeKey={pickTab(params.get('tab'), ['start', 'screen', 'action', 'errors'])}
+        onChange={(k) => setParams(withTab(params, k))}
         items={[
           { key: 'start', label: '사용자 시작', children: tab(<StartTab filter={filter} />) },
           { key: 'screen', label: '페이지 진입', children: tab(<ScreenTab filter={filter} />) },
