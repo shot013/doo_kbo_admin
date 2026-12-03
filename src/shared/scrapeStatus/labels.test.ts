@@ -34,6 +34,9 @@ describe('scrape status labels', () => {
   it('주기는 시즌 여부에 따라, 모르는 소스는 schedule로', () => {
     expect(cycleLabel(item({}), false)).toBe('비시즌 매일 17시');
     expect(cycleLabel(item({}), true)).toBe('17시~1시 매시간');
+    expect(cycleLabel(item({ sourceName: 'kbo-player-movements' }), false)).toBe(
+      '9시 30분~21시 30분 매시간',
+    );
     expect(cycleLabel(item({ sourceName: 'x', schedule: 'MANUAL' }), true)).toBe('수동');
   });
 

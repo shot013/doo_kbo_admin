@@ -3,6 +3,25 @@ import { registerMocks } from '../api/mockRegistry';
 import { KST } from '../format/format';
 import type { ScrapeStatusItem, ScrapeStatusResponse } from './types';
 
+/** 선수 이동 수집 회차(9시 30분~21시 30분 매시 30분) 중 지금 이전의 가장 최근 회차와 다음 회차. */
+function playerMovementSlots() {
+  const slots = [-1, 0, 1].flatMap((day) =>
+    Array.from({ length: 13 }, (_, i) =>
+      dayjs()
+        .tz(KST)
+        .add(day, 'day')
+        .hour(9 + i)
+        .minute(30)
+        .second(0)
+        .millisecond(0),
+    ),
+  );
+  const now = dayjs();
+  const last = slots.filter((t) => !t.isAfter(now)).pop() ?? null;
+  const next = slots.find((t) => t.isAfter(now)) ?? null;
+  return { last, next };
+}
+
 /** 지금 이전의 가장 최근 HH:mm(KST) 회차. */
 function lastAt(hour: number, minute = 0) {
   const now = dayjs().tz(KST);
@@ -21,6 +40,7 @@ function item(
     lastSuccess?: dayjs.Dayjs | null;
     fails?: number;
     expected?: dayjs.Dayjs | null;
+    next?: dayjs.Dayjs | null;
   } = {},
 ): ScrapeStatusItem {
   const lastRun = o.lastRun === undefined ? (o.expected ?? null) : o.lastRun;
@@ -34,7 +54,7 @@ function item(
     lastSuccessAt: iso(o.lastSuccess === undefined ? lastRun : o.lastSuccess),
     consecutiveFailures: fails,
     expectedAt: iso(o.expected ?? null),
-    nextExpectedAt: iso(o.expected ? o.expected.add(1, 'day') : null),
+    nextExpectedAt: iso(o.next ?? (o.expected ? o.expected.add(1, 'day') : null)),
   };
 }
 
@@ -44,6 +64,7 @@ registerMocks({
     const allOk = new URLSearchParams(window.location.search).get('mockScrape') === 'ok';
     const at17 = lastAt(17);
     const failing = !allOk;
+    const movement = playerMovementSlots();
     return {
       checkedAt: dayjs().toISOString(),
       inSeason: false,
@@ -64,6 +85,10 @@ registerMocks({
           : item('kbo-season-stats', 'SCHEDULED', 'OK', { expected: at17 }),
         item('kbo-game-preview', 'SCHEDULED', 'OK', { expected: lastAt(9) }),
         item('kbo-player-roster', 'SCHEDULED', 'OK', { expected: lastAt(18) }),
+        item('kbo-player-movements', 'SCHEDULED', 'OK', {
+          expected: movement.last,
+          next: movement.next,
+        }),
         item('naver-box-score', 'GAME_DAY', 'IDLE', { lastRun: dayjs('2026-10-31T13:00:00Z') }),
         item('naver-play-by-play', 'GAME_DAY', 'IDLE', { lastRun: dayjs('2026-10-31T16:00:00Z') }),
         item('naver-box-score-backfill', 'MANUAL', 'MANUAL', {

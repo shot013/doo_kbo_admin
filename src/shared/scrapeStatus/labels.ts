@@ -17,8 +17,8 @@ const SOURCES: Record<string, { label: string; inSeason: string; offSeason: stri
   'kbo-player-roster': { label: '선수 명단', inSeason: '매일 18시', offSeason: '매일 18시' },
   'kbo-player-movements': {
     label: '선수 이동',
-    inSeason: '매일 10시·16시',
-    offSeason: '매일 10시·16시',
+    inSeason: '9시 30분~21시 30분 매시간',
+    offSeason: '9시 30분~21시 30분 매시간',
   },
   'naver-box-score': {
     label: '박스스코어',
