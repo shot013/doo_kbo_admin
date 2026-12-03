@@ -15,6 +15,7 @@ import {
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
+  compareNullable,
   errorRateHealth,
   formatCount,
   formatKst,
@@ -194,14 +195,14 @@ function ApiTab({ scope }: { scope: ApiScope }) {
                     title: '평균',
                     dataIndex: 'avgMs',
                     align: 'right',
-                    sorter: (a, b) => a.avgMs - b.avgMs,
+                    sorter: (a, b) => compareNullable(a.avgMs, b.avgMs),
                     render: formatMs,
                   },
                   {
                     title: '상위 5%',
                     dataIndex: 'p95Ms',
                     align: 'right',
-                    sorter: (a, b) => a.p95Ms - b.p95Ms,
+                    sorter: (a, b) => compareNullable(a.p95Ms, b.p95Ms),
                     render: formatMs,
                   },
                   { title: '최대', dataIndex: 'maxMs', align: 'right', render: formatMs },
@@ -215,7 +216,7 @@ function ApiTab({ scope }: { scope: ApiScope }) {
                     title: '오류율(5xx)',
                     dataIndex: 'errorRate',
                     align: 'right',
-                    sorter: (a, b) => a.errorRate - b.errorRate,
+                    sorter: (a, b) => compareNullable(a.errorRate, b.errorRate),
                     render: (v: number) => (
                       <HealthTag health={errorRateHealth(v)} text={formatPercent(v, 2)} />
                     ),
@@ -303,7 +304,12 @@ function ErrorTab({ scope }: { scope: ApiScope }) {
                     </Typography.Text>
                   ),
                 },
-                { title: '메시지', dataIndex: 'message', ellipsis: true },
+                {
+                  title: '메시지',
+                  dataIndex: 'message',
+                  ellipsis: true,
+                  render: (v: string | null) => v ?? '-',
+                },
                 {
                   title: '접속',
                   dataIndex: 'via',

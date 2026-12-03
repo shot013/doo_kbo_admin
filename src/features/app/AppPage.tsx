@@ -36,7 +36,10 @@ import {
 import {
   actionLabel,
   errorLabel,
+  errorScreenLabel,
   errorTypeColor,
+  osLabel,
+  platformLabel,
   screenLabel,
   toShares,
   type ShareItem,
@@ -135,7 +138,7 @@ function StartTab({ filter }: { filter: AppFilter }) {
                     ),
                     ...toShares(
                       d.osVersions,
-                      (o) => `${o.platform === 'ios' ? 'iOS' : 'Android'} ${o.osVersion}`,
+                      (o) => osLabel(o.platform, o.osVersion),
                       (o) => o.userCount,
                       2,
                     ),
@@ -315,10 +318,14 @@ function ErrorTab({ filter }: { filter: AppFilter }) {
                   dataIndex: 'name',
                   render: (v: string) => <Tag color={errorTypeColor(v)}>{errorLabel(v)}</Tag>,
                 },
-                { title: '화면', dataIndex: 'route', render: (v: string | null) => screenLabel(v) },
+                {
+                  title: '화면',
+                  dataIndex: 'route',
+                  render: (v: string | null) => errorScreenLabel(v),
+                },
                 {
                   title: '버전 · OS',
-                  render: (_, r) => `${r.appVersion} · ${r.platform} ${r.osVersion ?? ''}`.trim(),
+                  render: (_, r) => `${r.appVersion} · ${osLabel(r.platform, r.osVersion)}`,
                 },
                 { title: '내용', dataIndex: 'message', render: (v: string | null) => v ?? '-' },
               ]}
@@ -362,7 +369,7 @@ function FilterBar({ filter, onChange }: { filter: AppFilter; onChange: (f: AppF
           loading={meta.isPending}
           options={meta.data?.platforms.map((v) => ({
             value: v,
-            label: v === 'ios' ? 'iOS' : 'Android',
+            label: platformLabel(v),
           }))}
           onChange={(v?: string) => onChange({ ...filter, platform: v })}
         />

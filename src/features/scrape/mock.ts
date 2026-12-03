@@ -22,7 +22,7 @@ const SOURCES: ScrapeSource[] = (
   maxMs,
   itemsScraped,
   lastRunAt: minutesAgo(lastMin),
-  lastStatus: 'success',
+  lastStatus: 'SUCCESS',
 }));
 
 const ERRORS: ScrapeError[] = (

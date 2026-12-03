@@ -12,5 +12,4 @@ registerMocks({
       return { accessToken: 'mock-token', tokenType: 'Bearer', expiresIn: 43200 };
     throw new ApiError(401, '아이디 또는 비밀번호가 맞지 않아요.');
   },
-  '/admin/auth/me': () => ({ username: MOCK_ACCOUNT.username }),
 });

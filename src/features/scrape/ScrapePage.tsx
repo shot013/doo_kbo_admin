@@ -2,6 +2,7 @@ import { Card, Col, Row, Select, Statistic, Table, Tabs, Tag, theme } from 'antd
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
+  compareNullable,
   formatCount,
   formatKst,
   formatMs,
@@ -78,7 +79,7 @@ function SourcesTab() {
                     title: '최대',
                     dataIndex: 'maxMs',
                     align: 'right',
-                    sorter: (a, b) => a.maxMs - b.maxMs,
+                    sorter: (a, b) => compareNullable(a.maxMs, b.maxMs),
                     render: formatMs,
                   },
                   {
@@ -200,7 +201,12 @@ function ErrorTab() {
                     <Tag color={v && v >= 400 ? 'error' : 'warning'}>{v ?? '-'}</Tag>
                   ),
                 },
-                { title: '오류 메시지', dataIndex: 'errorMessage', ellipsis: true },
+                {
+                  title: '오류 메시지',
+                  dataIndex: 'errorMessage',
+                  ellipsis: true,
+                  render: (v: string | null) => v ?? '-',
+                },
               ]}
             />
           )}

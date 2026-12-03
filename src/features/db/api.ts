@@ -19,10 +19,9 @@ export function useDbQueries(q: QueriesQuery) {
   });
 }
 
-export function useDbTimeseries(q: SeriesQuery, enabled = true) {
+export function useDbTimeseries(q: SeriesQuery) {
   return useQuery({
     queryKey: dbKeys.timeseries(q),
     queryFn: () => apiRequest<DbTimeseries>('/admin/db/timeseries', { query: { ...q } }),
-    enabled,
   });
 }
