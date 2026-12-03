@@ -6,11 +6,11 @@ export interface ScrapeSource {
   successCount: number;
   failureCount: number;
   successRate: number | null;
-  avgMs: number;
-  maxMs: number;
+  avgMs: number | null;
+  maxMs: number | null;
   itemsScraped: number;
   lastRunAt: string | null;
-  lastStatus: string | null;
+  lastStatus: 'SUCCESS' | 'FAILURE' | null;
 }
 
 export interface ScrapeSourcesResponse {
@@ -26,7 +26,7 @@ export interface ScrapeTimeseries {
     sourceName: string;
     runCount: number;
     failureCount: number;
-    avgMs: number;
+    avgMs: number | null;
   }[];
 }
 
@@ -35,6 +35,6 @@ export interface ScrapeError {
   sourceName: string;
   scrapedAt: string;
   httpStatusCode: number | null;
-  errorMessage: string;
-  targetUrl: string;
+  errorMessage: string | null;
+  targetUrl: string | null;
 }

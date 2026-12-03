@@ -24,7 +24,7 @@ const SCREENS: ScreenStat[] = (
     ['records', 2380],
     ['myAttendance', 1045],
     ['standings', 690],
-    ['settings', 212],
+    ['teamDetail', 212],
   ] as const
 ).map(([name, viewCount]) => ({ name, viewCount }));
 

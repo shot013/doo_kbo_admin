@@ -34,3 +34,22 @@ describe('failingSources', () => {
     expect(failingSources(rows)).toEqual(['b', 'c']);
   });
 });
+
+describe('summarizeSources 빈 소요 시간', () => {
+  it('소요 시간이 없는 소스는 평균에서 뺀다', () => {
+    const base = {
+      successCount: 1,
+      failureCount: 0,
+      successRate: 1,
+      maxMs: null,
+      itemsScraped: 0,
+      lastRunAt: null,
+      lastStatus: null,
+    };
+    const s = summarizeSources([
+      { ...base, sourceName: 'a', runCount: 2, avgMs: 100 },
+      { ...base, sourceName: 'b', runCount: 2, avgMs: null },
+    ]);
+    expect(s.avgMs).toBe(100);
+  });
+});

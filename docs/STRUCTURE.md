@@ -59,7 +59,7 @@ flowchart LR
   mock["mock.ts<br/>예시 데이터"] --> types
 ```
 
-화면은 자기 기능의 `api.ts` 훅만 부르고, 훅이 `apiRequest`로 서버를 호출한다. 응답 모양은 `types.ts`에 서버 명세(지라 KAN-40, DB는 KAN-41 댓글) 그대로 적는다.
+화면은 자기 기능의 `api.ts` 훅만 부르고, 훅이 `apiRequest`로 서버를 호출한다. 응답 모양은 `types.ts`에 서버 명세 그대로 적고, 명세가 있는 지라 키(KAN-40, 41, 43, 72)를 파일 머리 주석에 둔다.
 
 ## 3. 로그인 흐름
 
@@ -69,15 +69,15 @@ sequenceDiagram
   participant L as 로그인 화면
   participant C as apiRequest
   participant S as 서버 /admin/auth/login
-  participant T as 토큰 저장소 (localStorage)
+  participant T as 토큰 저장소 (메모리 + localStorage)
   A->>L: 아이디, 비밀번호 입력
   L->>C: POST /admin/auth/login
   C->>S: 요청
   alt 맞음
     S-->>C: accessToken
     C-->>L: 성공
-    L->>T: 토큰 저장
-    L->>A: 원래 가려던 화면으로 이동
+    L->>T: 토큰과 만료 시각 저장
+    L->>A: 원래 가려던 화면(주소의 ? 뒤까지)으로 이동
   else 틀림 (401) 또는 여러 번 틀림 (429)
     S-->>C: 401 / 429
     C-->>L: ApiError
@@ -85,7 +85,7 @@ sequenceDiagram
   end
 ```
 
-로그인하지 않은 상태로 지표 화면 주소를 열면 `RequireAuth`가 로그인 화면으로 보낸다. 로그인 뒤에는 처음 열려던 화면으로 돌아간다.
+로그인하지 않은 상태로 지표 화면 주소를 열면 `RequireAuth`가 로그인 화면으로 보낸다. 로그인 뒤에는 처음 열려던 화면으로 돌아간다. 로그인 요청의 401은 "비밀번호가 맞지 않아요" 안내만 하고 돌아갈 주소는 지우지 않는다. 토큰이 만료돼 돌아온 경우에는 로그인 화면에 그 이유를 알린다. 브라우저가 저장소를 막아 두면 토큰을 메모리에만 들고, 새로 고치면 다시 로그인해야 한다고 알린다.
 
 ## 4. 지표 조회 흐름
 
@@ -97,7 +97,7 @@ sequenceDiagram
   participant C as apiRequest
   participant S as 서버 /admin/*
   A->>P: 메뉴 선택, 기간 선택
-  P->>Q: useEndpoints({from, to})
+  P->>Q: useEndpoints({from, to, scope})
   Q->>C: 캐시에 없으면 요청
   C->>S: GET + Authorization: Bearer 토큰
   alt 성공
@@ -107,16 +107,16 @@ sequenceDiagram
   else 토큰 만료 (401)
     S-->>C: 401
     C->>C: 토큰 삭제
-    C-->>A: 로그인 화면으로 이동
-  else 그 밖의 오류
-    S-->>C: 4xx / 5xx
-    C-->>P: 오류 문구와 다시 시도 버튼
+    C-->>A: 로그인 화면으로 이동 (만료 안내, 로그인 뒤 같은 화면)
+  else 그 밖의 오류, 연결 끊김, 15초 시간 초과
+    S-->>C: 4xx / 5xx / 응답 없음
+    C-->>P: 한국어 오류 문구(서버 원문은 작은 글씨)와 다시 시도 버튼
   end
 ```
 
 DB 화면도 같은 흐름이다. 쿼리별 현황(`/admin/db/queries`)을 정렬 기준(전체 시간, 호출, 평균, 최대)과 함께 받아 표를 그리고, 행을 고르면 그 쿼리의 추이(`/admin/db/timeseries?queryId=`)를 따로 받아 차트를 그린다. 서버는 Postgres의 pg_stat_statements를 매시 정각에 읽어 1시간 단위로 쌓아 둔 값을 내려주고, 수집이 아직 꺼져 있으면(`enabled: false`) 화면은 "수집 준비 중" 안내를 보인다.
 
-기간(오늘, 7일, 30일, 직접 선택)은 `usePeriod()` 한곳에서 정해 모든 화면이 같이 쓴다. 서버와는 UTC 시각으로 주고받고 화면에는 한국 시간으로 보인다. 새로고침 버튼은 기간 끝을 지금으로 다시 잡아 모든 조회를 새로 한다.
+기간(오늘, 7일, 30일, 직접 선택)은 `usePeriod()` 한곳에서 정해 모든 화면이 같이 쓴다. 서버와는 UTC 시각으로 주고받고 화면에는 한국 시간으로 보인다. 새로고침 버튼은 기간 끝을 지금으로 다시 잡고 받아 둔 조회를 모두 다시 받는다. 직접 선택도 끝 날짜가 오늘이면 지금까지로 잡고, 달력은 미래와 서버 한도(92일)를 넘는 날을 고를 수 없다. 버튼 옆에 숫자의 기준 시각을 보인다. 4xx 오류는 다시 보내지 않고, 그 밖의 실패는 한 번 다시 보낸다.
 
 ### 앱 지표 흐름
 
@@ -170,11 +170,12 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  pr["기능 PR → develop"] --> ci["CI<br/>포맷 → 린트 → 테스트 → 빌드"]
-  ci -->|"스쿼시 머지"| dev["develop"]
+  pr["기능 PR → develop"] --> review["npm run verify + react-reviewer<br/>(CI 없음)"]
+  review -->|"스쿼시 머지"| dev["develop"]
   dev --> rel["릴리스 PR → main"]
+  rel --> ci["CI<br/>포맷 → 린트 → 테스트 → 빌드"]
   rel -->|"머지"| deploy["Deploy GitHub Pages 워크플로<br/>저장소 변수 VITE_API_BASE_URL로 빌드"]
   deploy --> live["https://shot013.github.io/doo_kbo_admin/"]
 ```
 
-`develop`에 머지해도 배포되지 않는다. `main`에 머지될 때만 GitHub Pages로 배포된다. 자세한 절차와 처음 설정은 `docs/DEPLOY.md`.
+`develop`으로 가는 PR에서는 CI가 돌지 않는다. `develop`에 머지해도 배포되지 않는다. `main`에 머지될 때만 GitHub Pages로 배포된다. 자세한 절차와 처음 설정은 `docs/DEPLOY.md`.

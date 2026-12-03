@@ -15,7 +15,7 @@ npm run build                                 # 타입 체크 + 빌드
 npm run verify                                # CI와 같은 검사 전체
 ```
 
-CI(`.github/workflows/ci.yaml`)는 `main`/`develop`으로의 PR/push에서 포맷 → 린트 → 테스트 → 빌드를 실행한다. 배포는 `docs/DEPLOY.md`.
+CI(`.github/workflows/ci.yaml`)는 `main`으로의 PR/push에서만 포맷 → 린트 → 테스트 → 빌드를 실행한다. `develop`으로의 PR은 CI 없이 머지한다. 배포는 `docs/DEPLOY.md`.
 
 ## 아키텍처
 

@@ -62,7 +62,7 @@ function totalsOf(items: EndpointStat[]): EndpointsResponse['totals'] {
   const requestCount = items.reduce((n, i) => n + i.requestCount, 0);
   const serverErrorCount = items.reduce((n, i) => n + i.serverErrorCount, 0);
   const weighted = (k: 'avgMs' | 'p95Ms') =>
-    Math.round(items.reduce((n, i) => n + i[k] * i.requestCount, 0) / (requestCount || 1));
+    Math.round(items.reduce((n, i) => n + (i[k] ?? 0) * i.requestCount, 0) / (requestCount || 1));
   const cloudfrontCount = Math.round(requestCount * 0.7);
   return {
     requestCount,

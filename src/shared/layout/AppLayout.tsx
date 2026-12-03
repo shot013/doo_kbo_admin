@@ -8,12 +8,14 @@ import {
   NotificationOutlined,
   ReloadOutlined,
 } from '@ant-design/icons';
-import { Button, DatePicker, Layout, Menu, Segmented, Space, Tag, Typography, theme } from 'antd';
+import { Alert, Button, DatePicker, Layout, Menu, Segmented, Space, Typography, theme } from 'antd';
 import type { Dayjs } from 'dayjs';
+import { useEffect } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { usePeriod } from '../period/PeriodContext';
-import type { PeriodPreset } from '../period/period';
+import { formatKst } from '../format/format';
+import { isDisabledDay, type PeriodPreset } from '../period/period';
 import { ScreenErrorBoundary } from './ScreenErrorBoundary';
 import { STAGE_ENABLED } from './stages';
 
@@ -33,27 +35,16 @@ const TITLES: Record<string, string> = {
 export default function AppLayout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const { logout } = useAuth();
+  const { logout, storageBlocked } = useAuth();
   const { period, custom, setPreset, setCustom, refresh } = usePeriod();
   const { token } = theme.useToken();
-  const soon = <Tag style={{ marginInlineStart: 8 }}>준비 중</Tag>;
 
   const items = [
     { key: '/', icon: <DashboardOutlined />, label: '개요' },
     { key: '/server', icon: <ApiOutlined />, label: '서버' },
     { key: '/scrape', icon: <CloudDownloadOutlined />, label: '스크래핑' },
-    {
-      key: '/db',
-      icon: <DatabaseOutlined />,
-      label: <>DB{!STAGE_ENABLED.db && soon}</>,
-      disabled: !STAGE_ENABLED.db,
-    },
-    {
-      key: '/app',
-      icon: <AppstoreOutlined />,
-      label: <>앱{!STAGE_ENABLED.app && soon}</>,
-      disabled: !STAGE_ENABLED.app,
-    },
+    { key: '/db', icon: <DatabaseOutlined />, label: 'DB' },
+    { key: '/app', icon: <AppstoreOutlined />, label: '앱' },
     ...(STAGE_ENABLED.appNotices
       ? [{ key: '/notices', icon: <NotificationOutlined />, label: '앱 공지' }]
       : []),
@@ -61,6 +52,13 @@ export default function AppLayout() {
   const selected = '/' + (pathname.split('/')[1] ?? '');
   // 앱 공지는 조회 기간과 무관하므로 기간 선택을 숨긴다.
   const showPeriod = !NO_PERIOD.has(selected);
+
+  const title = TITLES[selected] ?? '';
+
+  // 탭을 여러 개 열어도 구분되게 브라우저 탭 제목에 화면 이름을 넣는다.
+  useEffect(() => {
+    document.title = title ? `${title} · 두식 관리자` : '두식 관리자';
+  }, [title]);
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
@@ -99,7 +97,7 @@ export default function AppLayout() {
           }}
         >
           <Typography.Title level={4} style={{ margin: 0 }}>
-            {TITLES[selected] ?? ''}
+            {title}
           </Typography.Title>
           <Space wrap>
             {showPeriod && (
@@ -118,6 +116,7 @@ export default function AppLayout() {
                   id="period-range"
                   value={period.preset === 'custom' ? custom : null}
                   onChange={(r) => r?.[0] && r[1] && setCustom([r[0], r[1]] as [Dayjs, Dayjs])}
+                  disabledDate={(day, info) => isDisabledDay(day, info.from)}
                   placeholder={['시작일', '종료일']}
                   allowClear={false}
                 />
@@ -126,12 +125,23 @@ export default function AppLayout() {
             <Button icon={<ReloadOutlined />} onClick={refresh}>
               새로고침
             </Button>
+            <Typography.Text type="secondary">
+              기준 {formatKst(period.asOf, 'HH:mm')}
+            </Typography.Text>
             <Button type="text" icon={<LogoutOutlined />} onClick={logout}>
               로그아웃
             </Button>
           </Space>
         </Header>
         <Content style={{ padding: 24, display: 'grid', gap: 16, alignContent: 'start' }}>
+          {storageBlocked && (
+            <Alert
+              type="warning"
+              showIcon
+              closable
+              message="이 브라우저는 사이트 저장소를 막고 있어서, 페이지를 새로 고치면 다시 로그인해야 해요."
+            />
+          )}
           <ScreenErrorBoundary key={selected}>
             <Outlet />
           </ScreenErrorBoundary>

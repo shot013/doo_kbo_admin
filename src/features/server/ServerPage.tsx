@@ -15,6 +15,7 @@ import {
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
+  compareNullable,
   errorRateHealth,
   formatCount,
   formatKst,
@@ -25,6 +26,7 @@ import { fillBuckets, pivotByTime, timeLabel } from '../../shared/format/timeser
 import { TrendChart } from '../../shared/layout/charts';
 import { HealthTag } from '../../shared/layout/HealthTag';
 import { QueryState } from '../../shared/layout/QueryState';
+import { pickTab } from '../../shared/layout/tabs';
 import { usePageReset } from '../../shared/layout/usePageReset';
 import { usePeriod } from '../../shared/period/PeriodContext';
 import { periodKey } from '../../shared/period/period';
@@ -146,7 +148,7 @@ function ApiTab({ scope }: { scope: ApiScope }) {
                       </Col>
                     </Row>
                     <Typography.Text type="secondary">
-                      직접 접속은 구버전 앱이에요. 거의 0이 되면 3651 포트 잠금을 검토합니다.
+                      직접 접속은 구버전 앱이에요. 거의 0이 되면 3651 포트 잠금을 검토해요.
                     </Typography.Text>
                   </Space>
                 </Card>
@@ -194,14 +196,14 @@ function ApiTab({ scope }: { scope: ApiScope }) {
                     title: '평균',
                     dataIndex: 'avgMs',
                     align: 'right',
-                    sorter: (a, b) => a.avgMs - b.avgMs,
+                    sorter: (a, b) => compareNullable(a.avgMs, b.avgMs),
                     render: formatMs,
                   },
                   {
                     title: '상위 5%',
                     dataIndex: 'p95Ms',
                     align: 'right',
-                    sorter: (a, b) => a.p95Ms - b.p95Ms,
+                    sorter: (a, b) => compareNullable(a.p95Ms, b.p95Ms),
                     render: formatMs,
                   },
                   { title: '최대', dataIndex: 'maxMs', align: 'right', render: formatMs },
@@ -215,7 +217,7 @@ function ApiTab({ scope }: { scope: ApiScope }) {
                     title: '오류율(5xx)',
                     dataIndex: 'errorRate',
                     align: 'right',
-                    sorter: (a, b) => a.errorRate - b.errorRate,
+                    sorter: (a, b) => compareNullable(a.errorRate, b.errorRate),
                     render: (v: number) => (
                       <HealthTag health={errorRateHealth(v)} text={formatPercent(v, 2)} />
                     ),
@@ -303,7 +305,12 @@ function ErrorTab({ scope }: { scope: ApiScope }) {
                     </Typography.Text>
                   ),
                 },
-                { title: '메시지', dataIndex: 'message', ellipsis: true },
+                {
+                  title: '메시지',
+                  dataIndex: 'message',
+                  ellipsis: true,
+                  render: (v: string | null) => v ?? '-',
+                },
                 {
                   title: '접속',
                   dataIndex: 'via',
@@ -321,7 +328,7 @@ function ErrorTab({ scope }: { scope: ApiScope }) {
 
 export default function ServerPage() {
   const [params, setParams] = useSearchParams();
-  const tab = params.get('tab') ?? 'api';
+  const tab = pickTab(params.get('tab'), ['api', 'errors']);
   const scope = parseScope(params.get('scope'));
   const update = (next: { tab?: string; scope?: ApiScope }) =>
     setParams({ tab: next.tab ?? tab, scope: next.scope ?? scope });

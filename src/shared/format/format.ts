@@ -27,6 +27,13 @@ export function formatCount(n: number | null | undefined): string {
   return n.toLocaleString('ko-KR');
 }
 
+/** 표 정렬용 비교. 빈 값(null)은 가장 작은 값으로 본다. */
+export function compareNullable(a: number | null, b: number | null): number {
+  const x = a ?? -Infinity;
+  const y = b ?? -Infinity;
+  return x === y ? 0 : x < y ? -1 : 1;
+}
+
 /** none: 요청이나 실행이 없어 판단할 값이 없다. 멈춘 것과 정상을 구분하려고 따로 둔다. */
 export type Health = 'none' | 'ok' | 'warn' | 'bad';
 

@@ -1,13 +1,42 @@
+import path from 'node:path';
 import js from '@eslint/js';
 import globals from 'globals';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import tseslint from 'typescript-eslint';
 
-// 다른 기능 폴더(../<기능>/...)로 가는 상대 경로. shared(../../shared)는 허용된다.
-const otherFeature = {
-  regex: '^\\.\\./(?!\\.)',
-  message: '기능 폴더끼리는 import하지 않는다. 함께 쓰는 코드는 src/shared로 옮긴다.',
+// 기능 폴더끼리 import를 막는다. 경로 글자 모양이 아니라 실제로 가리키는 폴더로 판단해서,
+// features/app/sections/ 같은 안쪽 폴더에서도 자기 기능은 허용하고 다른 기능은 막는다.
+const featureOf = (file) => {
+  const m = /[\\/]src[\\/]features[\\/]([^\\/]+)[\\/]/.exec(file);
+  return m ? m[1] : null;
+};
+const featureBoundaries = {
+  rules: {
+    'no-cross-feature-import': {
+      meta: {
+        type: 'problem',
+        messages: {
+          cross:
+            '기능 폴더끼리는 import하지 않는다({{from}} → {{to}}). 함께 쓰는 코드는 src/shared로 옮긴다.',
+        },
+      },
+      create(context) {
+        const from = featureOf(context.filename);
+        const check = (node) => {
+          const source = node.source?.value;
+          if (!from || typeof source !== 'string' || !source.startsWith('.')) return;
+          const to = featureOf(path.resolve(path.dirname(context.filename), source) + path.sep);
+          if (to && to !== from) context.report({ node, messageId: 'cross', data: { from, to } });
+        };
+        return {
+          ImportDeclaration: check,
+          ExportNamedDeclaration: check,
+          ExportAllDeclaration: check,
+        };
+      },
+    },
+  },
 };
 
 export default tseslint.config(
@@ -56,7 +85,8 @@ export default tseslint.config(
   },
   {
     files: ['src/features/**/*.{ts,tsx}'],
-    rules: { 'no-restricted-imports': ['error', { patterns: [otherFeature] }] },
+    plugins: { local: featureBoundaries },
+    rules: { 'local/no-cross-feature-import': 'error' },
   },
   {
     // 테스트는 vi.fn 등 any를 다루는 목 객체가 많아 타입 안전 규칙 일부를 끈다.
