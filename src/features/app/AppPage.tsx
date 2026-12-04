@@ -43,11 +43,13 @@ import {
   platformLabel,
   screenLabel,
   toShares,
+  totalCount,
   type ShareItem,
 } from './display';
 import type { ActionStat, AppError, AppFilter, ScreenStat } from './types';
 
 const grid = { display: 'grid', gap: 16 } as const;
+const NO_ACTION_KEY = '__none';
 const CRASHLYTICS_URL = 'https://console.firebase.google.com/project/jikgwan-86f88/crashlytics';
 
 /** 화면마다 기간과 앱 버전·플랫폼 필터를 합친 조회 조건. */
@@ -56,9 +58,13 @@ function useAppQuery(filter: AppFilter) {
   return { range: { from: period.from, to: period.to, ...filter }, interval };
 }
 
-function Share({ items }: { items: ShareItem[] }) {
+function Share({ items, emptyText }: { items: ShareItem[]; emptyText: string }) {
   if (items.length === 0)
-    return <Typography.Text type="secondary">데이터가 없어요.</Typography.Text>;
+    return (
+      <Typography.Text type="secondary" style={{ display: 'block' }}>
+        {emptyText}
+      </Typography.Text>
+    );
   return (
     <Space direction="vertical" style={{ width: '100%' }}>
       {items.map((it) => (
@@ -76,7 +82,7 @@ function StartTab({ filter }: { filter: AppFilter }) {
   const { range, interval } = useAppQuery(filter);
   const q = useAppStarts({ ...range, interval });
   return (
-    <QueryState query={q} isEmpty={(d) => d.totals.startCount === 0}>
+    <QueryState query={q}>
       {(d) => (
         <>
           <Row gutter={[16, 16]}>
@@ -131,6 +137,7 @@ function StartTab({ filter }: { filter: AppFilter }) {
               <Card title="앱 버전 · OS" style={{ height: '100%' }}>
                 <Typography.Text strong>앱 버전</Typography.Text>
                 <Share
+                  emptyText="이 기간에는 사용자가 없어요."
                   items={toShares(
                     d.versions,
                     (v) => v.appVersion,
@@ -142,6 +149,7 @@ function StartTab({ filter }: { filter: AppFilter }) {
                   OS
                 </Typography.Text>
                 <Share
+                  emptyText="이 기간에는 사용자가 없어요."
                   items={toShares(
                     d.osVersions,
                     (o) => osLabel(o.platform, o.osVersion),
@@ -162,18 +170,22 @@ function ScreenTab({ filter }: { filter: AppFilter }) {
   const { range } = useAppQuery(filter);
   const [picked, setPicked] = useState<string | null>(null);
   const screens = useAppScreens(range);
-  const selected = picked ?? screens.data?.items[0]?.name;
+  const selected: string | undefined = picked ?? screens.data?.items[0]?.name;
   const referrers = useScreenReferrers({ ...range, name: selected });
   return (
-    <QueryState query={screens} isEmpty={(d) => d.items.length === 0}>
+    <QueryState query={screens}>
       {(d) => (
         <Row gutter={[16, 16]}>
           <Col xs={24} xl={14}>
-            <Card title="화면별 진입 순위" extra="행을 누르면 들어온 경로가 바뀌어요">
+            <Card
+              title={`화면별 진입 순위 · 전체 ${formatCount(totalCount(d.items, (i) => i.viewCount))}회`}
+              extra="행을 누르면 들어온 경로가 바뀌어요"
+            >
               <Table<ScreenStat>
                 rowKey="name"
                 pagination={false}
                 dataSource={d.items}
+                locale={{ emptyText: '이 기간에는 화면 진입이 없어요.' }}
                 onRow={(r) => ({ onClick: () => setPicked(r.name), style: { cursor: 'pointer' } })}
                 rowClassName={(r) => (r.name === selected ? 'ant-table-row-selected' : '')}
                 columns={[
@@ -184,18 +196,26 @@ function ScreenTab({ filter }: { filter: AppFilter }) {
             </Card>
           </Col>
           <Col xs={24} xl={10}>
-            <Card title={`${screenLabel(selected)}에 들어온 경로`} style={{ height: '100%' }}>
-              <QueryState query={referrers} isEmpty={(r) => r.items.length === 0}>
-                {(r) => (
-                  <Share
-                    items={toShares(
-                      r.items,
-                      (i) => screenLabel(i.previousRoute),
-                      (i) => i.count,
-                    )}
-                  />
-                )}
-              </QueryState>
+            <Card
+              title={selected ? `${screenLabel(selected)}에 들어온 경로` : '들어온 경로'}
+              style={{ height: '100%' }}
+            >
+              {selected === undefined ? (
+                <Typography.Text type="secondary">이 기간에는 화면 진입이 없어요.</Typography.Text>
+              ) : (
+                <QueryState query={referrers}>
+                  {(r) => (
+                    <Share
+                      emptyText="들어온 경로 기록이 없어요."
+                      items={toShares(
+                        r.items,
+                        (i) => screenLabel(i.previousRoute),
+                        (i) => i.count,
+                      )}
+                    />
+                  )}
+                </QueryState>
+              )}
             </Card>
           </Col>
         </Row>
@@ -212,15 +232,18 @@ function ActionTab({ filter }: { filter: AppFilter }) {
   const series = useActionTimeseries({ ...range, interval, names: top.join(',') });
   const colors = [token.colorPrimary, token.colorSuccess];
   return (
-    <QueryState query={actions} isEmpty={(d) => d.items.length === 0}>
+    <QueryState query={actions}>
       {(d) => (
         <Row gutter={[16, 16]}>
           <Col xs={24} xl={10}>
-            <Card title="액션별 횟수">
+            <Card
+              title={`액션별 횟수 · 전체 ${formatCount(totalCount(d.items, (i) => i.count))}회`}
+            >
               <Table<ActionStat>
                 rowKey="name"
                 pagination={false}
                 dataSource={d.items}
+                locale={{ emptyText: '이 기간에는 유저 액션이 없어요.' }}
                 columns={[
                   { title: '액션', dataIndex: 'name', render: (v: string) => actionLabel(v) },
                   { title: '횟수', dataIndex: 'count', align: 'right', render: formatCount },
@@ -234,24 +257,41 @@ function ActionTab({ filter }: { filter: AppFilter }) {
               extra="상위 2개"
               style={{ height: '100%' }}
             >
-              <QueryState query={series} isEmpty={(s) => s.items.length === 0}>
-                {(s) => (
-                  <TrendChart
-                    data={pivotByTime(
-                      s.items,
-                      (i) => i.name,
-                      (i) => i.count,
-                      s.interval,
-                      { range, keys: top },
-                    )}
-                    series={top.map((name, i) => ({
-                      key: name,
-                      name: actionLabel(name),
-                      color: colors[i],
-                    }))}
-                  />
-                )}
-              </QueryState>
+              {top.length === 0 ? (
+                // 액션이 없으면 추이 조회를 하지 않으므로, 기간 전체를 0으로 그린다.
+                <TrendChart
+                  data={pivotByTime(
+                    [],
+                    () => '',
+                    () => 0,
+                    interval,
+                    {
+                      range,
+                      keys: [NO_ACTION_KEY],
+                    },
+                  )}
+                  series={[{ key: NO_ACTION_KEY, name: '액션', color: colors[0] }]}
+                />
+              ) : (
+                <QueryState query={series}>
+                  {(s) => (
+                    <TrendChart
+                      data={pivotByTime(
+                        s.items,
+                        (i) => i.name,
+                        (i) => i.count,
+                        s.interval,
+                        { range, keys: top },
+                      )}
+                      series={top.map((name, i) => ({
+                        key: name,
+                        name: actionLabel(name),
+                        color: colors[i],
+                      }))}
+                    />
+                  )}
+                </QueryState>
+              )}
             </Card>
           </Col>
         </Row>

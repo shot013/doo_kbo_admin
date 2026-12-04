@@ -8,6 +8,7 @@ import {
   platformLabel,
   screenLabel,
   toShares,
+  totalCount,
 } from './display';
 
 describe('screenLabel / actionLabel', () => {
@@ -96,5 +97,12 @@ describe('platformLabel', () => {
     expect(platformLabel('ios')).toBe('iOS');
     expect(platformLabel('android')).toBe('Android');
     expect(platformLabel('web')).toBe('web');
+  });
+});
+
+describe('totalCount', () => {
+  it('기록이 없는 기간은 빈 화면이 아니라 0으로 보이도록 0을 돌려준다', () => {
+    expect(totalCount([], (r: { count: number }) => r.count)).toBe(0);
+    expect(totalCount([{ count: 3 }, { count: 4 }], (r) => r.count)).toBe(7);
   });
 });
