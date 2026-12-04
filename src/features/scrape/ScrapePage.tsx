@@ -28,7 +28,7 @@ function SourcesTab() {
   const { period } = usePeriod();
   const q = useScrapeSources({ from: period.from, to: period.to });
   return (
-    <QueryState query={q} isEmpty={(d) => d.items.length === 0}>
+    <QueryState query={q}>
       {(d) => {
         const s = summarizeSources(d.items);
         return (
@@ -60,6 +60,7 @@ function SourcesTab() {
               <Table<ScrapeSource>
                 rowKey="sourceName"
                 dataSource={d.items}
+                locale={{ emptyText: '이 기간에는 수집 실행이 없어요.' }}
                 pagination={false}
                 scroll={{ x: 'max-content' }}
                 columns={[

@@ -90,3 +90,8 @@ export function toShares<T>(
 export function errorTypeColor(name: string): 'error' | 'warning' {
   return name === 'api_error' ? 'warning' : 'error';
 }
+
+/** 목록 값의 합계. 기간에 기록이 없으면 0이다. */
+export function totalCount<T>(rows: T[], valueOf: (r: T) => number): number {
+  return rows.reduce((s, r) => s + valueOf(r), 0);
+}

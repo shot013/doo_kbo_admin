@@ -89,9 +89,10 @@ export default function DbPage() {
     );
 
   return (
-    <QueryState query={queries} isEmpty={(d) => d.items.length === 0}>
+    <QueryState query={queries}>
       {(d) => {
-        const selected = d.items.find((i) => i.queryId === selectedId) ?? d.items[0];
+        const selected: QueryStat | undefined =
+          d.items.find((i) => i.queryId === selectedId) ?? d.items[0];
         return (
           <>
             <Row gutter={[16, 16]}>
@@ -139,6 +140,7 @@ export default function DbPage() {
               <Table<QueryStat>
                 rowKey="queryId"
                 dataSource={d.items}
+                locale={{ emptyText: '이 기간에는 실행된 쿼리가 없어요.' }}
                 pagination={false}
                 scroll={{ x: 'max-content' }}
                 onRow={(r) => ({
@@ -146,7 +148,7 @@ export default function DbPage() {
                   style: { cursor: 'pointer' },
                 })}
                 rowClassName={(r) =>
-                  r.queryId === selected.queryId ? 'ant-table-row-selected' : ''
+                  r.queryId === selected?.queryId ? 'ant-table-row-selected' : ''
                 }
                 columns={[
                   {
@@ -210,7 +212,7 @@ export default function DbPage() {
                 ]}
               />
             </Card>
-            <SelectedQuery query={selected} />
+            {selected && <SelectedQuery query={selected} />}
           </>
         );
       }}
