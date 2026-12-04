@@ -54,10 +54,11 @@ function ApiTab({ scope }: { scope: ApiScope }) {
   });
 
   return (
-    <QueryState query={endpoints} isEmpty={(d) => d.items.length === 0}>
+    <QueryState query={endpoints}>
       {(d) => {
-        const viaTotal = d.totals.directCount + d.totals.cloudfrontCount || 1;
-        const cfPct = Math.round((d.totals.cloudfrontCount / viaTotal) * 100);
+        const viaTotal = d.totals.directCount + d.totals.cloudfrontCount;
+        // 호출이 0건이면 비율이 없으므로 0%/100%가 아니라 "-"로 보인다.
+        const cfPct = viaTotal ? Math.round((d.totals.cloudfrontCount / viaTotal) * 100) : null;
         return (
           <>
             <Row gutter={[16, 16]}>
@@ -102,7 +103,7 @@ function ApiTab({ scope }: { scope: ApiScope }) {
                     )
                   }
                 >
-                  <QueryState query={series} isEmpty={(s) => s.items.length === 0}>
+                  <QueryState query={series}>
                     {(s) => (
                       <TrendChart
                         data={fillBuckets(s.items, range, s.interval, (time) => ({
@@ -129,20 +130,24 @@ function ApiTab({ scope }: { scope: ApiScope }) {
                 <Card title="접속 경로" style={{ height: '100%' }}>
                   <Space direction="vertical" style={{ width: '100%' }} size="large">
                     <Progress
-                      percent={100}
-                      success={{ percent: cfPct, strokeColor: token.colorPrimary }}
+                      percent={cfPct === null ? 0 : 100}
+                      success={{ percent: cfPct ?? 0, strokeColor: token.colorPrimary }}
                       strokeColor={token.colorTextQuaternary}
                       showInfo={false}
                     />
                     <Row>
                       <Col span={12}>
-                        <Statistic title="직접 접속" value={100 - cfPct} suffix="%" />
+                        <Statistic
+                          title="직접 접속"
+                          value={cfPct === null ? '-' : 100 - cfPct}
+                          suffix={cfPct === null ? undefined : '%'}
+                        />
                       </Col>
                       <Col span={12}>
                         <Statistic
                           title="CloudFront"
-                          value={cfPct}
-                          suffix="%"
+                          value={cfPct ?? '-'}
+                          suffix={cfPct === null ? undefined : '%'}
                           valueStyle={{ color: token.colorPrimary }}
                         />
                       </Col>
@@ -158,6 +163,7 @@ function ApiTab({ scope }: { scope: ApiScope }) {
               <Table<EndpointStat>
                 rowKey={(r) => `${r.method} ${r.route}`}
                 dataSource={d.items}
+                locale={{ emptyText: '이 기간에는 호출이 없어요.' }}
                 pagination={false}
                 scroll={{ x: 'max-content' }}
                 onRow={(r) => ({ onClick: () => setSelected(r), style: { cursor: 'pointer' } })}
