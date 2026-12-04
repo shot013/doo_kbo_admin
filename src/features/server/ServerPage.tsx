@@ -32,6 +32,7 @@ import { usePeriod } from '../../shared/period/PeriodContext';
 import { periodKey } from '../../shared/period/period';
 import { categoryTag, parseScope, routeLabel } from './scope';
 import { errorStatusRows, statusGroup } from './statusGroup';
+import { viaShare } from './viaShare';
 import { useEndpoints, useServerErrors, useServerTimeseries, useStatusCodes } from './api';
 import type { ApiCategory, ApiScope, EndpointStat, ServerError } from './types';
 
@@ -56,9 +57,7 @@ function ApiTab({ scope }: { scope: ApiScope }) {
   return (
     <QueryState query={endpoints}>
       {(d) => {
-        const viaTotal = d.totals.directCount + d.totals.cloudfrontCount;
-        // 호출이 0건이면 비율이 없으므로 0%/100%가 아니라 "-"로 보인다.
-        const cfPct = viaTotal ? Math.round((d.totals.cloudfrontCount / viaTotal) * 100) : null;
+        const { cloudfrontPct: cfPct, directPct } = viaShare(d.totals);
         return (
           <>
             <Row gutter={[16, 16]}>
@@ -139,7 +138,7 @@ function ApiTab({ scope }: { scope: ApiScope }) {
                       <Col span={12}>
                         <Statistic
                           title="직접 접속"
-                          value={cfPct === null ? '-' : 100 - cfPct}
+                          value={directPct ?? '-'}
                           suffix={cfPct === null ? undefined : '%'}
                         />
                       </Col>
