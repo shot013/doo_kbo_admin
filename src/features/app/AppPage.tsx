@@ -1,4 +1,5 @@
 // 3단계(KAN-45) 앱 지표 화면. 서버 명세는 지라 KAN-43 댓글 "앱 지표 API 명세 v1".
+// 사용자 목록·사용자 열·사용자 기록 창은 KAN-135(명세 KAN-134 댓글).
 import {
   Alert,
   Card,
@@ -14,12 +15,14 @@ import {
   Typography,
   theme,
 } from 'antd';
+import type { ColumnType } from 'antd/es/table';
 import { useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { formatCount, formatKst } from '../../shared/format/format';
 import { fillBuckets, pivotByTime, timeLabel } from '../../shared/format/timeseries';
 import { TrendChart } from '../../shared/layout/charts';
 import { QueryState } from '../../shared/layout/QueryState';
+import { STAGE_ENABLED } from '../../shared/layout/stages';
 import { pickTab, withTab } from '../../shared/layout/tabs';
 import { usePageReset } from '../../shared/layout/usePageReset';
 import { usePeriod } from '../../shared/period/PeriodContext';
@@ -46,9 +49,13 @@ import {
   totalCount,
   type ShareItem,
 } from './display';
+import type { OpenedHistory } from './history';
+import { InstallHistoryDrawer } from './InstallHistoryDrawer';
+import { InstallListCard, UserLink } from './InstallListCard';
 import type { ActionStat, AppError, AppFilter, ScreenStat } from './types';
 
-const grid = { display: 'grid', gap: 16 } as const;
+// 칸 너비를 화면에 맞춰, 좁은 화면에서 표가 페이지 전체를 옆으로 밀지 않고 카드 안에서만 넘어가게 한다.
+const grid = { display: 'grid', gap: 16, gridTemplateColumns: 'minmax(0, 1fr)' } as const;
 const NO_ACTION_KEY = '__none';
 const CRASHLYTICS_URL = 'https://console.firebase.google.com/project/jikgwan-86f88/crashlytics';
 
@@ -77,92 +84,101 @@ function Share({ items, emptyText }: { items: ShareItem[]; emptyText: string }) 
   );
 }
 
-function StartTab({ filter }: { filter: AppFilter }) {
+/** 오류 탭에서 누른 오류. 누른 때의 쪽·기간·필터(key)가 바뀌면 표시를 푼다. */
+interface PickedError {
+  id: number;
+  key: string;
+}
+
+function StartTab({ filter, onOpen }: { filter: AppFilter; onOpen: (installId: string) => void }) {
   const { token } = theme.useToken();
   const { range, interval } = useAppQuery(filter);
   const q = useAppStarts({ ...range, interval });
   return (
-    <QueryState query={q}>
-      {(d) => (
-        <>
-          <Row gutter={[16, 16]}>
-            <Col xs={12} lg={6}>
-              <Card>
-                <Statistic title="앱 시작" value={formatCount(d.totals.startCount)} />
-              </Card>
-            </Col>
-            <Col xs={12} lg={6}>
-              <Card>
-                <Statistic
-                  title="하루 평균 사용자"
-                  value={formatCount(d.totals.avgDailyUserCount)}
-                />
-              </Card>
-            </Col>
-            <Col xs={12} lg={6}>
-              <Card>
-                <Statistic title="새 설치" value={formatCount(d.totals.newInstallCount)} />
-              </Card>
-            </Col>
-            <Col xs={12} lg={6}>
-              <Card>
-                <Statistic title="기간 사용자" value={formatCount(d.totals.userCount)} />
-              </Card>
-            </Col>
-          </Row>
-          <Row gutter={[16, 16]}>
-            <Col xs={24} xl={16}>
-              <Card
-                title={d.interval === 'hour' ? '시간대별 시작 · 사용자' : '날짜별 시작 · 사용자'}
-              >
-                <TrendChart
-                  data={fillBuckets(d.items, range, d.interval, (time) => ({
-                    time,
-                    startCount: 0,
-                    userCount: 0,
-                    newInstallCount: 0,
-                  })).map((i) => ({
-                    label: timeLabel(i.time, d.interval),
-                    시작: i.startCount,
-                    사용자: i.userCount,
-                  }))}
-                  series={[
-                    { key: '시작', name: '앱 시작', color: token.colorPrimary },
-                    { key: '사용자', name: '사용자 수', color: token.colorSuccess },
-                  ]}
-                />
-              </Card>
-            </Col>
-            <Col xs={24} xl={8}>
-              <Card title="앱 버전 · OS" style={{ height: '100%' }}>
-                <Typography.Text strong>앱 버전</Typography.Text>
-                <Share
-                  emptyText="이 기간에는 사용자가 없어요."
-                  items={toShares(
-                    d.versions,
-                    (v) => v.appVersion,
-                    (v) => v.userCount,
-                    3,
-                  )}
-                />
-                <Typography.Text strong style={{ display: 'block', marginTop: 16 }}>
-                  OS
-                </Typography.Text>
-                <Share
-                  emptyText="이 기간에는 사용자가 없어요."
-                  items={toShares(
-                    d.osVersions,
-                    (o) => osLabel(o.platform, o.osVersion),
-                    (o) => o.userCount,
-                    2,
-                  )}
-                />
-              </Card>
-            </Col>
-          </Row>
-        </>
-      )}
-    </QueryState>
+    <>
+      <QueryState query={q}>
+        {(d) => (
+          <>
+            <Row gutter={[16, 16]}>
+              <Col xs={12} lg={6}>
+                <Card>
+                  <Statistic title="앱 시작" value={formatCount(d.totals.startCount)} />
+                </Card>
+              </Col>
+              <Col xs={12} lg={6}>
+                <Card>
+                  <Statistic
+                    title="하루 평균 사용자"
+                    value={formatCount(d.totals.avgDailyUserCount)}
+                  />
+                </Card>
+              </Col>
+              <Col xs={12} lg={6}>
+                <Card>
+                  <Statistic title="새 설치" value={formatCount(d.totals.newInstallCount)} />
+                </Card>
+              </Col>
+              <Col xs={12} lg={6}>
+                <Card>
+                  <Statistic title="기간 사용자" value={formatCount(d.totals.userCount)} />
+                </Card>
+              </Col>
+            </Row>
+            <Row gutter={[16, 16]}>
+              <Col xs={24} xl={16}>
+                <Card
+                  title={d.interval === 'hour' ? '시간대별 시작 · 사용자' : '날짜별 시작 · 사용자'}
+                >
+                  <TrendChart
+                    data={fillBuckets(d.items, range, d.interval, (time) => ({
+                      time,
+                      startCount: 0,
+                      userCount: 0,
+                      newInstallCount: 0,
+                    })).map((i) => ({
+                      label: timeLabel(i.time, d.interval),
+                      시작: i.startCount,
+                      사용자: i.userCount,
+                    }))}
+                    series={[
+                      { key: '시작', name: '앱 시작', color: token.colorPrimary },
+                      { key: '사용자', name: '사용자 수', color: token.colorSuccess },
+                    ]}
+                  />
+                </Card>
+              </Col>
+              <Col xs={24} xl={8}>
+                <Card title="앱 버전 · OS" style={{ height: '100%' }}>
+                  <Typography.Text strong>앱 버전</Typography.Text>
+                  <Share
+                    emptyText="이 기간에는 사용자가 없어요."
+                    items={toShares(
+                      d.versions,
+                      (v) => v.appVersion,
+                      (v) => v.userCount,
+                      3,
+                    )}
+                  />
+                  <Typography.Text strong style={{ display: 'block', marginTop: 16 }}>
+                    OS
+                  </Typography.Text>
+                  <Share
+                    emptyText="이 기간에는 사용자가 없어요."
+                    items={toShares(
+                      d.osVersions,
+                      (o) => osLabel(o.platform, o.osVersion),
+                      (o) => o.userCount,
+                      2,
+                    )}
+                  />
+                </Card>
+              </Col>
+            </Row>
+          </>
+        )}
+      </QueryState>
+      {STAGE_ENABLED.installHistory && <InstallListCard filter={filter} onOpen={onOpen} />}
+    </>
   );
 }
 
@@ -300,12 +316,27 @@ function ActionTab({ filter }: { filter: AppFilter }) {
   );
 }
 
-function ErrorTab({ filter }: { filter: AppFilter }) {
+function ErrorTab({
+  filter,
+  picked,
+  onOpen,
+}: {
+  filter: AppFilter;
+  picked: PickedError | null;
+  onOpen: (installId: string, error: PickedError) => void;
+}) {
   const { period } = usePeriod();
   const { range } = useAppQuery(filter);
-  const [page, setPage] = usePageReset(
-    `${periodKey(period)}|${filter.appVersion ?? ''}|${filter.platform ?? ''}`,
-  );
+  const resetKey = `${periodKey(period)}|${filter.appVersion ?? ''}|${filter.platform ?? ''}`;
+  const [page, setPage] = usePageReset(resetKey);
+  const pickKey = `${resetKey}|${page}`;
+  const pickedId = picked?.key === pickKey ? picked.id : undefined;
+  const userColumn: ColumnType<AppError> = {
+    title: '사용자',
+    dataIndex: 'installId',
+    render: (v: string | null, r) =>
+      v ? <UserLink installId={v} onOpen={() => onOpen(v, { id: r.id, key: pickKey })} /> : '-',
+  };
   const summary = useAppErrorSummary(range);
   const errors = useAppErrors({ ...range, page, limit: 20 });
   return (
@@ -347,6 +378,7 @@ function ErrorTab({ filter }: { filter: AppFilter }) {
             <Table<AppError>
               rowKey="id"
               dataSource={e.data}
+              rowClassName={(r) => (r.id === pickedId ? 'ant-table-row-selected' : '')}
               scroll={{ x: 'max-content' }}
               locale={{ emptyText: '이 기간에는 앱 오류가 없어요.' }}
               pagination={{
@@ -376,6 +408,7 @@ function ErrorTab({ filter }: { filter: AppFilter }) {
                   title: '버전 · OS',
                   render: (_, r) => `${r.appVersion} · ${osLabel(r.platform, r.osVersion)}`,
                 },
+                ...(STAGE_ENABLED.installHistory ? [userColumn] : []),
                 { title: '내용', dataIndex: 'message', render: (v: string | null) => v ?? '-' },
               ]}
             />
@@ -430,6 +463,17 @@ function FilterBar({ filter, onChange }: { filter: AppFilter; onChange: (f: AppF
 export default function AppPage() {
   const [params, setParams] = useSearchParams();
   const [filter, setFilter] = useState<AppFilter>({});
+  const [opened, setOpened] = useState<OpenedHistory | null>(null);
+  // 오류 표의 선택된 줄은 기록 창을 닫아도 남고, 다른 사용자를 열면 풀린다.
+  const [picked, setPicked] = useState<PickedError | null>(null);
+  const openFromList = (installId: string) => {
+    setPicked(null);
+    setOpened({ installId });
+  };
+  const openFromError = (installId: string, error: PickedError) => {
+    setPicked(error);
+    setOpened({ installId, focusEventId: error.id });
+  };
   const tab = (node: ReactNode) => <div style={grid}>{node}</div>;
   return (
     <div style={grid}>
@@ -438,12 +482,23 @@ export default function AppPage() {
         activeKey={pickTab(params.get('tab'), ['start', 'screen', 'action', 'errors'])}
         onChange={(k) => setParams(withTab(params, k))}
         items={[
-          { key: 'start', label: '사용자 시작', children: tab(<StartTab filter={filter} />) },
+          {
+            key: 'start',
+            label: '사용자 시작',
+            children: tab(<StartTab filter={filter} onOpen={openFromList} />),
+          },
           { key: 'screen', label: '페이지 진입', children: tab(<ScreenTab filter={filter} />) },
           { key: 'action', label: '유저 액션', children: tab(<ActionTab filter={filter} />) },
-          { key: 'errors', label: '오류', children: tab(<ErrorTab filter={filter} />) },
+          {
+            key: 'errors',
+            label: '오류',
+            children: tab(<ErrorTab filter={filter} picked={picked} onOpen={openFromError} />),
+          },
         ]}
       />
+      {STAGE_ENABLED.installHistory && (
+        <InstallHistoryDrawer opened={opened} onClose={() => setOpened(null)} />
+      )}
     </div>
   );
 }
