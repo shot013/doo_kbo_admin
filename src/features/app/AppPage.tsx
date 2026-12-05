@@ -15,12 +15,14 @@ import {
   Typography,
   theme,
 } from 'antd';
+import type { ColumnType } from 'antd/es/table';
 import { useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { formatCount, formatKst } from '../../shared/format/format';
 import { fillBuckets, pivotByTime, timeLabel } from '../../shared/format/timeseries';
 import { TrendChart } from '../../shared/layout/charts';
 import { QueryState } from '../../shared/layout/QueryState';
+import { STAGE_ENABLED } from '../../shared/layout/stages';
 import { pickTab, withTab } from '../../shared/layout/tabs';
 import { usePageReset } from '../../shared/layout/usePageReset';
 import { usePeriod } from '../../shared/period/PeriodContext';
@@ -175,7 +177,7 @@ function StartTab({ filter, onOpen }: { filter: AppFilter; onOpen: (installId: s
           </>
         )}
       </QueryState>
-      <InstallListCard filter={filter} onOpen={onOpen} />
+      {STAGE_ENABLED.installHistory && <InstallListCard filter={filter} onOpen={onOpen} />}
     </>
   );
 }
@@ -329,6 +331,12 @@ function ErrorTab({
   const [page, setPage] = usePageReset(resetKey);
   const pickKey = `${resetKey}|${page}`;
   const pickedId = picked?.key === pickKey ? picked.id : undefined;
+  const userColumn: ColumnType<AppError> = {
+    title: '사용자',
+    dataIndex: 'installId',
+    render: (v: string | null, r) =>
+      v ? <UserLink installId={v} onOpen={() => onOpen(v, { id: r.id, key: pickKey })} /> : '-',
+  };
   const summary = useAppErrorSummary(range);
   const errors = useAppErrors({ ...range, page, limit: 20 });
   return (
@@ -400,19 +408,7 @@ function ErrorTab({
                   title: '버전 · OS',
                   render: (_, r) => `${r.appVersion} · ${osLabel(r.platform, r.osVersion)}`,
                 },
-                {
-                  title: '사용자',
-                  dataIndex: 'installId',
-                  render: (v: string | null, r) =>
-                    v ? (
-                      <UserLink
-                        installId={v}
-                        onOpen={() => onOpen(v, { id: r.id, key: pickKey })}
-                      />
-                    ) : (
-                      '-'
-                    ),
-                },
+                ...(STAGE_ENABLED.installHistory ? [userColumn] : []),
                 { title: '내용', dataIndex: 'message', render: (v: string | null) => v ?? '-' },
               ]}
             />
@@ -500,7 +496,9 @@ export default function AppPage() {
           },
         ]}
       />
-      <InstallHistoryDrawer opened={opened} onClose={() => setOpened(null)} />
+      {STAGE_ENABLED.installHistory && (
+        <InstallHistoryDrawer opened={opened} onClose={() => setOpened(null)} />
+      )}
     </div>
   );
 }

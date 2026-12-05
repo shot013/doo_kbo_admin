@@ -137,11 +137,12 @@ export interface AppInstallEvent {
 
 /** 한 설치의 기록 한 묶음. items는 항상 최신순이다. */
 export interface AppInstallEvents {
+  installId: string;
   items: AppInstallEvent[];
   hasOlder: boolean;
   hasNewer: boolean;
-  /** around로 찾은 기록 id. 찾지 못했으면(90일이 지나 지워짐 등) null이고 최신 묶음을 준다. */
-  anchorId?: number | null;
+  /** around로 찾은 기록 id. around가 없거나 찾지 못했으면(90일이 지나 지워짐 등) null이고 최신 묶음을 준다. */
+  anchorId: number | null;
 }
 
 /** 기록을 이어 읽는 기준. 하나만 준다. 없으면 최신 기록부터. */

@@ -80,6 +80,13 @@ export function groupBySession(
   });
 }
 
+/** 실행 묶음의 i번째 기록 위에 날짜 줄을 넣을지. 여러 날에 걸친 실행에서 날짜가 바뀌는 자리(첫 줄 포함)다. */
+export function startsNewDay(g: SessionGroup, i: number): boolean {
+  if (!g.multiDay) return false;
+  const prev = g.events[i - 1];
+  return !prev || kstDay(prev.occurredAt) !== kstDay(g.events[i].occurredAt);
+}
+
 /** 묶음 머리 왼쪽 글. strong은 굵게, rest는 흐리게 보인다. */
 export function sessionTitle(g: SessionGroup): { strong: string; rest?: string } {
   const oldest = g.events[g.events.length - 1];

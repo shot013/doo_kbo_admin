@@ -394,19 +394,27 @@ export function mockInstallEvents(
 ): AppInstallEvents {
   const all = EVENTS[installId] ?? [];
   const { limit } = q;
-  const page = (s: number, e: number, anchorId?: number | null): AppInstallEvents => ({
+  const page = (s: number, e: number, anchorId: number | null = null): AppInstallEvents => ({
+    installId,
     items: all.slice(s, e),
     hasNewer: s > 0,
     hasOlder: e < all.length,
-    ...(anchorId === undefined ? {} : { anchorId }),
+    anchorId,
+  });
+  const none = (hasNewer: boolean): AppInstallEvents => ({
+    installId,
+    items: [],
+    hasOlder: false,
+    hasNewer,
+    anchorId: null,
   });
   if (q.before !== undefined) {
     const i = all.findIndex((e) => e.id === q.before);
-    return i < 0 ? { items: [], hasOlder: false, hasNewer: true } : page(i + 1, i + 1 + limit);
+    return i < 0 ? none(true) : page(i + 1, i + 1 + limit);
   }
   if (q.after !== undefined) {
     const i = all.findIndex((e) => e.id === q.after);
-    if (i < 0) return { items: [], hasOlder: false, hasNewer: false };
+    if (i < 0) return none(false);
     const s = Math.max(0, i - limit);
     return page(s, i);
   }

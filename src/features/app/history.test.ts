@@ -5,10 +5,12 @@ import {
   flattenPages,
   groupBySession,
   isNewInstall,
+  kstDay,
   paramItems,
   sessionMeta,
   sessionTitle,
   shortId,
+  startsNewDay,
 } from './history';
 import type { AppInstallEvent } from './types';
 
@@ -48,6 +50,11 @@ describe('shortId / isNewInstall / dayLine', () => {
     expect(isNewInstall('2026-12-12', from)).toBe(true);
     expect(isNewInstall('2026-12-18', from)).toBe(true);
     expect(isNewInstall('2026-12-11', from)).toBe(false);
+  });
+
+  it('한국 날짜는 UTC 15시부터 다음 날이다', () => {
+    expect(kstDay('2026-12-14T14:59:00.000Z')).toBe('2026-12-14');
+    expect(kstDay('2026-12-14T15:00:00.000Z')).toBe('2026-12-15');
   });
 
   it('날짜 줄은 한국 날짜와 요일', () => {
@@ -103,6 +110,21 @@ describe('groupBySession', () => {
     ];
     expect(groupBySession(long, false, false)[0].multiDay).toBe(true);
     expect(groupBySession(s9, false, false)[0].multiDay).toBe(false);
+  });
+
+  it('여러 날에 걸친 실행은 첫 줄과 날짜가 바뀌는 줄에만 날짜 줄을 넣는다', () => {
+    const long = groupBySession(
+      [
+        ev('12-15 22:15', 'screen', { sessionId: 'u2' }),
+        ev('12-15 22:14', 'screen', { sessionId: 'u2' }),
+        ev('12-14 23:50', 'screen', { sessionId: 'u2' }),
+      ],
+      false,
+      false,
+    )[0];
+    expect([0, 1, 2].map((i) => startsNewDay(long, i))).toEqual([true, false, true]);
+    const oneDay = groupBySession(s9, false, false)[0];
+    expect(startsNewDay(oneDay, 0)).toBe(false);
   });
 });
 

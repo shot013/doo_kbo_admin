@@ -16,8 +16,10 @@ import {
   Typography,
   theme,
 } from 'antd';
+import type { InfiniteData } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { formatCount, formatKst } from '../../shared/format/format';
+import { QueryState } from '../../shared/layout/QueryState';
 import { useInstallEvents, useInstallSummary, useResetInstallHistory } from './api';
 import { osLabel } from './display';
 import {
@@ -25,15 +27,21 @@ import {
   eventLine,
   flattenPages,
   groupBySession,
-  kstDay,
   sessionMeta,
-  type OpenedHistory,
   sessionTitle,
   shortId,
+  startsNewDay,
+  type OpenedHistory,
   type ParamItem,
   type SessionGroup,
 } from './history';
-import type { AppEventType, AppInstallEvent, AppInstallSummary } from './types';
+import type {
+  AppEventType,
+  AppInstallEvent,
+  AppInstallEventCursor,
+  AppInstallEvents,
+  AppInstallSummary,
+} from './types';
 
 const { Text, Paragraph } = Typography;
 const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
@@ -219,16 +227,12 @@ function Session({ g, focusEventId }: { g: SessionGroup; focusEventId?: number }
         </Text>
         <Text type="secondary">{sessionMeta(g)}</Text>
       </div>
-      {g.events.map((e, i) => {
-        const prev = g.events[i - 1];
-        const newDay = g.multiDay && (!prev || kstDay(prev.occurredAt) !== kstDay(e.occurredAt));
-        return (
-          <div key={e.id}>
-            {newDay && <DateRow iso={e.occurredAt} />}
-            <EventRow e={e} focused={e.id === focusEventId} />
-          </div>
-        );
-      })}
+      {g.events.map((e, i) => (
+        <div key={e.id}>
+          {startsNewDay(g, i) && <DateRow iso={e.occurredAt} />}
+          <EventRow e={e} focused={e.id === focusEventId} />
+        </div>
+      ))}
     </section>
   );
 }
@@ -271,11 +275,48 @@ function scrollToFocused(root: HTMLElement | null) {
   root?.querySelector('[data-focused]')?.scrollIntoView({ block: 'center' });
 }
 
+type EventsQuery = ReturnType<typeof useInstallEvents>;
+
 function Events({ installId, focusEventId }: { installId: string; focusEventId?: number }) {
   const q = useInstallEvents(installId, focusEventId);
+  return (
+    <QueryState
+      query={q}
+      keepDataOnError
+      errorText="기록을 불러오지 못했어요."
+      skeleton={<Skeleton active paragraph={{ rows: 6 }} />}
+      isEmpty={(d) => flattenPages(d.pages).length === 0}
+      emptyImage={Empty.PRESENTED_IMAGE_SIMPLE}
+      emptyText={
+        <>
+          최근 90일 동안 들어온 기록이 없어요.
+          <br />
+          90일이 지난 기록은 자동으로 지워져요.
+        </>
+      }
+    >
+      {(d) => <EventList q={q} data={d} focusEventId={focusEventId} />}
+    </QueryState>
+  );
+}
+
+function EventList({
+  q,
+  data,
+  focusEventId,
+}: {
+  q: EventsQuery;
+  data: InfiniteData<AppInstallEvents, AppInstallEventCursor>;
+  focusEventId?: number;
+}) {
   const root = useRef<HTMLDivElement>(null);
-  const items = q.data ? flattenPages(q.data.pages) : [];
+  const { pages, pageParams } = data;
+  const items = flattenPages(pages);
   const focusShown = focusEventId !== undefined && items.some((e) => e.id === focusEventId);
+  const hasNewer = pages[0]?.hasNewer ?? false;
+  const hasOlder = pages[pages.length - 1]?.hasOlder ?? false;
+  // 누른 오류가 최신 묶음 밖이면 서버가 그 자리부터 준다. 처음 받은 묶음에 더 새 기록이 있었는지로 안다.
+  const far = pages[pageParams.findIndex((p) => p.around !== undefined)]?.hasNewer ?? false;
 
   // 누른 오류가 처음 보일 때(창을 열 때, 새로고침 뒤) 한 번만 그 자리로 내려간다.
   // 더 보기로 기록이 늘어날 때는 보던 자리를 그대로 둔다.
@@ -283,40 +324,6 @@ function Events({ installId, focusEventId }: { installId: string; focusEventId?:
     if (focusShown) scrollToFocused(root.current);
   }, [focusShown]);
 
-  if (q.isPending) return <Skeleton active paragraph={{ rows: 6 }} />;
-  if (q.isError && !q.data)
-    return (
-      <Alert
-        type="error"
-        showIcon
-        message="기록을 불러오지 못했어요."
-        description="잠시 뒤에 다시 시도해 주세요."
-        action={
-          <Button size="small" onClick={() => void q.refetch()}>
-            다시 시도
-          </Button>
-        }
-      />
-    );
-  const pages = q.data.pages;
-  const hasNewer = pages[0]?.hasNewer ?? false;
-  const hasOlder = pages[pages.length - 1]?.hasOlder ?? false;
-  if (items.length === 0)
-    return (
-      <Empty
-        image={Empty.PRESENTED_IMAGE_SIMPLE}
-        description={
-          <>
-            최근 90일 동안 들어온 기록이 없어요.
-            <br />
-            90일이 지난 기록은 자동으로 지워져요.
-          </>
-        }
-      />
-    );
-  // 누른 오류가 최신 묶음 밖이면 서버가 그 자리부터 준다. 처음 받은 묶음에 더 새 기록이 있었는지로 안다.
-  const firstIndex = q.data.pageParams.findIndex((p) => p.around !== undefined);
-  const far = pages[firstIndex]?.hasNewer ?? false;
   return (
     <div ref={root} style={{ display: 'grid', gap: 12 }}>
       {focusShown && (
@@ -369,22 +376,15 @@ function Events({ installId, focusEventId }: { installId: string; focusEventId?:
 
 function SummarySection({ installId }: { installId: string }) {
   const q = useInstallSummary(installId);
-  if (q.isPending) return <Skeleton active paragraph={{ rows: 3 }} title={false} />;
-  if (q.isError)
-    return (
-      <Alert
-        type="error"
-        showIcon
-        message="요약을 불러오지 못했어요."
-        description={q.error.message}
-        action={
-          <Button size="small" onClick={() => void q.refetch()}>
-            다시 시도
-          </Button>
-        }
-      />
-    );
-  return <Summary s={q.data} />;
+  return (
+    <QueryState
+      query={q}
+      errorText="요약을 불러오지 못했어요."
+      skeleton={<Skeleton active paragraph={{ rows: 3 }} title={false} />}
+    >
+      {(s) => <Summary s={s} />}
+    </QueryState>
+  );
 }
 
 function HistoryBody({ opened }: { opened: OpenedHistory }) {
