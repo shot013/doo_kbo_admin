@@ -15,6 +15,7 @@ const SCREEN_LABELS: Record<string, string> = {
   addAttendance: '직관 추가',
   teamDetail: '팀 상세',
   playerDetail: '선수 상세',
+  playerMovements: '전력 보강 현황',
 };
 
 const ACTION_LABELS: Record<string, string> = {
@@ -24,6 +25,7 @@ const ACTION_LABELS: Record<string, string> = {
   favorite_team_clear: 'MY팀 해제',
   entry_notice_shown: '진입 공지 노출',
   entry_notice_confirm: '진입 공지 확인',
+  home_card_tap: '홈 카드 누름',
 };
 
 const ERROR_LABELS: Record<string, string> = {

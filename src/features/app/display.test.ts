@@ -21,6 +21,8 @@ describe('screenLabel / actionLabel', () => {
     expect(actionLabel('favorite_team_set')).toBe('MY팀 설정');
     expect(actionLabel('entry_notice_shown')).toBe('진입 공지 노출');
     expect(actionLabel('entry_notice_confirm')).toBe('진입 공지 확인');
+    expect(actionLabel('home_card_tap')).toBe('홈 카드 누름');
+    expect(screenLabel('playerMovements')).toBe('전력 보강 현황');
     expect(errorLabel('uncaught_error')).toBe('처리되지 않은 오류');
     expect(errorLabel('new_error')).toBe('new_error');
   });
