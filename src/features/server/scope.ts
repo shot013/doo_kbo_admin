@@ -23,7 +23,7 @@ export function categoryTag(category: string): { text: string; color?: string } 
     : { text: category };
 }
 
-const UNMATCHED_ROUTE = '(unmatched)';
+export const UNMATCHED_ROUTE = '(unmatched)';
 
 /** 서버가 라우트를 못 찾은 요청은 `(unmatched)`로 온다. 화면에는 사람이 읽는 이름으로 보인다. */
 export function routeLabel(route: string): string {
