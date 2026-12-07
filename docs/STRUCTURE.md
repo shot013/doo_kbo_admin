@@ -53,13 +53,16 @@ flowchart TB
 ```mermaid
 flowchart LR
   page["XxxPage.tsx<br/>화면"] --> hooks["api.ts<br/>쿼리 키와 데이터 훅"]
-  page --> helpers["가공 함수 (.ts)<br/>합계, 등급 등, 테스트 있음"]
+  page --> sections["sections/*.tsx<br/>화면이 길면 나눈 탭·카드·표"]
+  sections --> hooks
+  page --> helpers["가공 함수 (.ts)<br/>합계, 등급, 이름표 등, 테스트 있음"]
+  sections --> helpers
   hooks --> types["types.ts<br/>서버 응답 타입"]
   hooks --> client["shared/api/client.ts<br/>apiRequest"]
   mock["mock.ts<br/>예시 데이터"] --> types
 ```
 
-화면은 자기 기능의 `api.ts` 훅만 부르고, 훅이 `apiRequest`로 서버를 호출한다. 응답 모양은 `types.ts`에 서버 명세 그대로 적고, 명세가 있는 지라 키(KAN-40, 41, 43, 72, 134)를 파일 머리 주석에 둔다.
+화면이 250줄을 넘으면 탭·카드·표 묶음을 같은 기능의 `sections/`로 나눈다(지금은 서버 화면의 API 호출 탭). 화면은 자기 기능의 `api.ts` 훅만 부르고, 훅이 `apiRequest`로 서버를 호출한다. 응답 모양은 `types.ts`에 서버 명세 그대로 적고, 명세가 있는 지라 키(KAN-40, 41, 43, 72, 134)를 파일 머리 주석에 둔다.
 
 ## 3. 로그인 흐름
 

@@ -10,7 +10,7 @@ import type {
   StatusCodes,
 } from './types';
 
-// 예상도(프로젝트 파일 admin-server-app-api/)와 같은 숫자. 앱 API 줄만 더하면 기본 보기 합계가 된다.
+// 예상도(프로젝트 파일 admin-server-app-api/, admin-api-feature-label/)와 같은 숫자. 앱 API 줄만 더하면 기본 보기 합계가 된다.
 const ENDPOINTS: EndpointStat[] = (
   [
     ['GET', '/admin/server/endpoints', 'admin', 1284, 0, 0, 38, 120, 640],
@@ -27,6 +27,9 @@ const ENDPOINTS: EndpointStat[] = (
     ['GET', '/teams/:code', 'app', 66, 1, 0, 31, 95, 400],
     ['GET', '/game-results/recent', 'app', 59, 0, 0, 44, 130, 600],
     ['GET', '/game-previews/:gameId', 'app', 48, 0, 0, 61, 200, 800],
+    ['GET', '/player-movements', 'app', 37, 0, 0, 22, 70, 260],
+    ['GET', '/players/:id', 'app', 31, 0, 0, 88, 310, 1200],
+    ['GET', '/app-notices/active', 'app', 26, 0, 0, 6, 15, 90],
     ['POST', '/admin/auth/login', 'admin', 41, 6, 0, 120, 300, 450],
     ['POST', '/scrape/games', 'ops', 12, 0, 0, 2400, 5200, 6100],
   ] as const

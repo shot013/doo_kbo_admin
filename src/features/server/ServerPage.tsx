@@ -1,241 +1,18 @@
-import {
-  Card,
-  Col,
-  Progress,
-  Row,
-  Segmented,
-  Space,
-  Statistic,
-  Table,
-  Tabs,
-  Tag,
-  Typography,
-  theme,
-} from 'antd';
-import { useState } from 'react';
+import { Card, Segmented, Space, Table, Tabs, Tag, Typography, theme } from 'antd';
 import { useSearchParams } from 'react-router-dom';
-import {
-  compareNullable,
-  errorRateHealth,
-  formatCount,
-  formatKst,
-  formatMs,
-  formatPercent,
-} from '../../shared/format/format';
-import { fillBuckets, pivotByTime, timeLabel } from '../../shared/format/timeseries';
+import { formatKst } from '../../shared/format/format';
+import { pivotByTime } from '../../shared/format/timeseries';
 import { TrendChart } from '../../shared/layout/charts';
-import { HealthTag } from '../../shared/layout/HealthTag';
 import { QueryState } from '../../shared/layout/QueryState';
 import { pickTab } from '../../shared/layout/tabs';
 import { usePageReset } from '../../shared/layout/usePageReset';
 import { usePeriod } from '../../shared/period/PeriodContext';
 import { periodKey } from '../../shared/period/period';
-import { categoryTag, parseScope, routeLabel } from './scope';
+import { parseScope } from './scope';
+import { ApiTab } from './sections/ApiTab';
 import { errorStatusRows, statusGroup } from './statusGroup';
-import { viaShare } from './viaShare';
-import { useEndpoints, useServerErrors, useServerTimeseries, useStatusCodes } from './api';
-import type { ApiCategory, ApiScope, EndpointStat, ServerError } from './types';
-
-function CategoryTag({ category }: { category: ApiCategory }) {
-  const { text, color } = categoryTag(category);
-  return <Tag color={color}>{text}</Tag>;
-}
-
-function ApiTab({ scope }: { scope: ApiScope }) {
-  const { period, interval } = usePeriod();
-  const { token } = theme.useToken();
-  const [selected, setSelected] = useState<EndpointStat | null>(null);
-  const range = { from: period.from, to: period.to, scope };
-  const endpoints = useEndpoints(range);
-  const series = useServerTimeseries({
-    ...range,
-    interval,
-    method: selected?.method,
-    route: selected?.route,
-  });
-
-  return (
-    <QueryState query={endpoints}>
-      {(d) => {
-        const { cloudfrontPct: cfPct, directPct } = viaShare(d.totals);
-        return (
-          <>
-            <Row gutter={[16, 16]}>
-              <Col xs={12} lg={6}>
-                <Card>
-                  <Statistic
-                    title={scope === 'app' ? '앱 API 호출' : '전체 호출'}
-                    value={formatCount(d.totals.requestCount)}
-                  />
-                </Card>
-              </Col>
-              <Col xs={12} lg={6}>
-                <Card>
-                  <Statistic title="평균 응답" value={formatMs(d.totals.avgMs)} />
-                </Card>
-              </Col>
-              <Col xs={12} lg={6}>
-                <Card>
-                  <Statistic title="상위 5% 응답" value={formatMs(d.totals.p95Ms)} />
-                </Card>
-              </Col>
-              <Col xs={12} lg={6}>
-                <Card>
-                  <Statistic title="오류율(5xx)" value={formatPercent(d.totals.errorRate, 2)} />
-                  <HealthTag health={errorRateHealth(d.totals.errorRate)} />
-                </Card>
-              </Col>
-            </Row>
-            <Row gutter={[16, 16]}>
-              <Col xs={24} xl={16}>
-                <Card
-                  title="시간대별 호출"
-                  extra={
-                    selected ? (
-                      <Tag closable onClose={() => setSelected(null)}>
-                        {selected.method} {routeLabel(selected.route)}
-                      </Tag>
-                    ) : scope === 'app' ? (
-                      '앱 API 전체'
-                    ) : (
-                      '모든 요청'
-                    )
-                  }
-                >
-                  <QueryState query={series}>
-                    {(s) => (
-                      <TrendChart
-                        data={fillBuckets(s.items, range, s.interval, (time) => ({
-                          time,
-                          requestCount: 0,
-                          serverErrorCount: 0,
-                          avgMs: 0,
-                          p95Ms: 0,
-                        })).map((i) => ({
-                          label: timeLabel(i.time, s.interval),
-                          호출: i.requestCount,
-                          오류: i.serverErrorCount,
-                        }))}
-                        series={[
-                          { key: '호출', name: '호출', color: token.colorPrimary },
-                          { key: '오류', name: '5xx 오류', color: token.colorError },
-                        ]}
-                      />
-                    )}
-                  </QueryState>
-                </Card>
-              </Col>
-              <Col xs={24} xl={8}>
-                <Card title="접속 경로" style={{ height: '100%' }}>
-                  <Space direction="vertical" style={{ width: '100%' }} size="large">
-                    <Progress
-                      percent={cfPct === null ? 0 : 100}
-                      success={{ percent: cfPct ?? 0, strokeColor: token.colorPrimary }}
-                      strokeColor={token.colorTextQuaternary}
-                      showInfo={false}
-                    />
-                    <Row>
-                      <Col span={12}>
-                        <Statistic
-                          title="직접 접속"
-                          value={directPct ?? '-'}
-                          suffix={cfPct === null ? undefined : '%'}
-                        />
-                      </Col>
-                      <Col span={12}>
-                        <Statistic
-                          title="CloudFront"
-                          value={cfPct ?? '-'}
-                          suffix={cfPct === null ? undefined : '%'}
-                          valueStyle={{ color: token.colorPrimary }}
-                        />
-                      </Col>
-                    </Row>
-                    <Typography.Text type="secondary">
-                      직접 접속은 구버전 앱이에요. 거의 0이 되면 3651 포트 잠금을 검토해요.
-                    </Typography.Text>
-                  </Space>
-                </Card>
-              </Col>
-            </Row>
-            <Card title="API별 현황" extra="행을 누르면 위 추이가 바뀌어요">
-              <Table<EndpointStat>
-                rowKey={(r) => `${r.method} ${r.route}`}
-                dataSource={d.items}
-                locale={{ emptyText: '이 기간에는 호출이 없어요.' }}
-                pagination={false}
-                scroll={{ x: 'max-content' }}
-                onRow={(r) => ({ onClick: () => setSelected(r), style: { cursor: 'pointer' } })}
-                rowClassName={(r) =>
-                  selected && r.route === selected.route && r.method === selected.method
-                    ? 'ant-table-row-selected'
-                    : ''
-                }
-                columns={[
-                  {
-                    title: 'API',
-                    render: (_, r) => (
-                      <Space>
-                        <Tag color={r.method === 'GET' ? 'blue' : 'purple'}>{r.method}</Tag>
-                        <Typography.Text code>{routeLabel(r.route)}</Typography.Text>
-                      </Space>
-                    ),
-                  },
-                  ...(scope === 'all'
-                    ? [
-                        {
-                          title: '분류',
-                          dataIndex: 'category',
-                          render: (v: ApiCategory) => <CategoryTag category={v} />,
-                        },
-                      ]
-                    : []),
-                  {
-                    title: '호출',
-                    dataIndex: 'requestCount',
-                    align: 'right',
-                    sorter: (a, b) => a.requestCount - b.requestCount,
-                    render: formatCount,
-                  },
-                  {
-                    title: '평균',
-                    dataIndex: 'avgMs',
-                    align: 'right',
-                    sorter: (a, b) => compareNullable(a.avgMs, b.avgMs),
-                    render: formatMs,
-                  },
-                  {
-                    title: '상위 5%',
-                    dataIndex: 'p95Ms',
-                    align: 'right',
-                    sorter: (a, b) => compareNullable(a.p95Ms, b.p95Ms),
-                    render: formatMs,
-                  },
-                  { title: '최대', dataIndex: 'maxMs', align: 'right', render: formatMs },
-                  {
-                    title: '4xx',
-                    dataIndex: 'clientErrorCount',
-                    align: 'right',
-                    render: formatCount,
-                  },
-                  {
-                    title: '오류율(5xx)',
-                    dataIndex: 'errorRate',
-                    align: 'right',
-                    sorter: (a, b) => compareNullable(a.errorRate, b.errorRate),
-                    render: (v: number) => (
-                      <HealthTag health={errorRateHealth(v)} text={formatPercent(v, 2)} />
-                    ),
-                  },
-                ]}
-              />
-            </Card>
-          </>
-        );
-      }}
-    </QueryState>
-  );
-}
+import { useServerErrors, useStatusCodes } from './api';
+import type { ApiScope, ServerError } from './types';
 
 function ErrorTab({ scope }: { scope: ApiScope }) {
   const { period, interval } = usePeriod();
@@ -340,6 +117,8 @@ export default function ServerPage() {
 
   return (
     <Tabs
+      // 넓은 표가 페이지 전체를 넓히지 않고 카드 안에서만 옆으로 밀리게 한다.
+      style={{ minWidth: 0 }}
       activeKey={tab}
       onChange={(k) => update({ tab: k })}
       tabBarExtraContent={
@@ -364,7 +143,7 @@ export default function ServerPage() {
           key: 'api',
           label: 'API 호출',
           children: (
-            <div style={{ display: 'grid', gap: 16 }}>
+            <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'minmax(0, 1fr)' }}>
               <ApiTab key={scope} scope={scope} />
             </div>
           ),
@@ -373,7 +152,7 @@ export default function ServerPage() {
           key: 'errors',
           label: '오류',
           children: (
-            <div style={{ display: 'grid', gap: 16 }}>
+            <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'minmax(0, 1fr)' }}>
               <ErrorTab key={scope} scope={scope} />
             </div>
           ),
