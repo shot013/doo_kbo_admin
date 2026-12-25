@@ -13,6 +13,12 @@ describe('routeFeature', () => {
     );
   });
 
+  it('기록 질문 라우트 세 개에 이름이 있다', () => {
+    expect(routeFeature('POST', '/ask-record').name).toBe('기록 질문하기');
+    expect(routeFeature('GET', '/ask-record/suggestions').name).toBe('기록 질문 추천 목록 조회');
+    expect(routeFeature('POST', '/ask-record/:answerId/feedback').name).toBe('기록 질문 답변 평가');
+  });
+
   it('주소가 같아도 메서드가 다르면 다른 이름이다', () => {
     expect(routeFeature('GET', '/admin/app-notices').name).toBe('앱 공지 · 목록');
     expect(routeFeature('POST', '/admin/app-notices').name).toBe('앱 공지 · 등록');
@@ -41,9 +47,9 @@ describe('routeFeature', () => {
 });
 
 describe('ROUTE_FEATURES', () => {
-  it('서버 컨트롤러 라우트 63개(앱 22, 지표 수집 1, 관리자 29, 운영 11)를 모두 담는다', () => {
+  it('서버 컨트롤러 라우트 66개(앱 25, 지표 수집 1, 관리자 29, 운영 11)를 모두 담는다', () => {
     const keys = Object.keys(ROUTE_FEATURES);
-    expect(keys).toHaveLength(63);
+    expect(keys).toHaveLength(66);
     expect(keys.filter((k) => k.includes(' /admin')).length).toBe(29);
     expect(
       keys.filter((k) => k.includes(' /scrape/') || k.endsWith(' /scrape-source-health')).length,
