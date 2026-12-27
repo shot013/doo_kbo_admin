@@ -131,15 +131,31 @@ describe('groupBySession', () => {
 describe('paramItems', () => {
   it('20자를 넘는 값은 줄이고 전체 값을 따로 둔다', () => {
     expect(
-      paramItems({ gameId: '20260927HHSS0-doubleheader-2', noticeId: 3, empty: null }),
+      paramItems('new_action', {
+        gameId: '20260927HHSS0-doubleheader-2',
+        noticeId: 3,
+        empty: null,
+      }),
     ).toEqual([
-      { key: 'gameId', text: '20260927HHSS0-double…', full: '20260927HHSS0-doubleheader-2' },
-      { key: 'noticeId', text: '3' },
+      {
+        key: 'gameId',
+        label: 'gameId',
+        text: '20260927HHSS0-double…',
+        full: '20260927HHSS0-doubleheader-2',
+      },
+      { key: 'noticeId', label: 'noticeId', text: '3' },
     ]);
   });
 
   it('값이 없으면 빈 목록', () => {
-    expect(paramItems(null)).toEqual([]);
+    expect(paramItems('ask_submit', null)).toEqual([]);
+  });
+
+  it('이름표에 있는 이름과 값은 한국어로 바꾼다', () => {
+    expect(paramItems('entry_notice_shown', { noticeId: 3, noticeType: 'etc' })).toEqual([
+      { key: 'noticeId', label: '공지 번호', text: '3' },
+      { key: 'noticeType', label: '종류', text: '그 외' },
+    ]);
   });
 });
 
@@ -160,7 +176,15 @@ describe('eventLine', () => {
       eventLine(
         ev('12-17 14:45', 'action', { name: 'favorite_team_set', params: { teamCode: 'LG' } }),
       ),
-    ).toEqual({ main: 'MY팀 설정', params: [{ key: 'teamCode', text: 'LG' }] });
+    ).toEqual({ main: 'MY팀 설정', params: [{ key: 'teamCode', label: '팀', text: 'LG' }] });
+    expect(
+      eventLine(
+        ev('12-27 12:54', 'action', { name: 'ask_submit', params: { source: 'suggestion' } }),
+      ),
+    ).toEqual({
+      main: '기록 질문 보냄',
+      params: [{ key: 'source', label: '방법', text: '추천 질문' }],
+    });
     expect(eventLine(ev('12-14 23:48', 'action', { name: 'share_tap' })).main).toBe('share_tap');
   });
 
@@ -173,7 +197,7 @@ describe('eventLine', () => {
     });
     expect(eventLine(api)).toEqual({
       main: 'API 오류 · 전력 보강 현황 화면 · HTTP 504',
-      params: [{ key: 'path', text: '/player-movements' }],
+      params: [{ key: 'path', label: '주소', text: '/player-movements' }],
     });
     const noRoute = ev('12-15 22:15', 'error', { name: 'uncaught_error', message: 'StateError' });
     expect(eventLine(noRoute).main).toBe('처리되지 않은 오류 · 화면 정보 없음 · StateError');

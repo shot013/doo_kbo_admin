@@ -5,6 +5,7 @@ import {
   errorScreenLabel,
   errorTypeColor,
   osLabel,
+  paramLabel,
   platformLabel,
   screenLabel,
   toShares,
@@ -25,6 +26,36 @@ describe('screenLabel / actionLabel', () => {
     expect(screenLabel('playerMovements')).toBe('전력 보강 현황');
     expect(errorLabel('uncaught_error')).toBe('처리되지 않은 오류');
     expect(errorLabel('new_error')).toBe('new_error');
+  });
+});
+
+describe('기록 질문과 함께 온 값', () => {
+  it('기록 질문 액션과 화면 이름', () => {
+    expect(
+      ['ask_submit', 'ask_answered', 'ask_failed', 'ask_feedback'].map((n) => actionLabel(n)),
+    ).toEqual(['기록 질문 보냄', '기록 질문 답변 받음', '기록 질문 실패', '기록 질문 답변 평가']);
+    expect(screenLabel('askRecord')).toBe('기록 질문');
+  });
+
+  it('같은 이름의 값도 액션마다 다르게 읽는다', () => {
+    expect(paramLabel('ask_submit', 'source', 'typed')).toEqual({
+      label: '방법',
+      text: '직접 입력',
+    });
+    expect(paramLabel('attendance_check', 'source', 'home')).toEqual({
+      label: '누른 곳',
+      text: '홈',
+    });
+    expect(paramLabel('favorite_team_set', 'teamCode', 'SK').text).toBe('SSG');
+    expect(paramLabel('ask_failed', 'reason', 'ip_minute').text).toBe('1분 횟수 초과');
+  });
+
+  it('이름표에 없는 이름과 값은 원본을 그대로 보인다', () => {
+    expect(paramLabel('ask_submit', 'source', 'voice')).toEqual({ label: '방법', text: 'voice' });
+    expect(paramLabel('share_tap', 'target', 'kakao')).toEqual({ label: 'target', text: 'kakao' });
+    expect(paramLabel(null, 'path', '/games')).toEqual({ label: 'path', text: '/games' });
+    expect(paramLabel('ask_submit', 'source', 'constructor').text).toBe('constructor');
+    expect(paramLabel('constructor', 'name', 'x')).toEqual({ label: 'name', text: 'x' });
   });
 });
 
