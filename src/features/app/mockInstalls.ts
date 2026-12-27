@@ -194,7 +194,13 @@ function testDeviceBurst(): Draft[] {
 const HISTORY: Record<string, ReturnType<typeof run>[]> = {
   [MOCK_IDS.twoErrors]: [
     run('2.3.1', [
-      screen('12-17 14:52', 'home', 'records'),
+      screen('12-17 14:52', 'home', 'askRecord'),
+      action('12-17 14:51', 'ask_feedback', { rating: 'good', result: 'answered' }),
+      action('12-17 14:51', 'ask_answered', { result: 'answered' }),
+      action('12-17 14:51', 'ask_submit', { source: 'suggestion' }),
+      action('12-17 14:50', 'ask_failed', { reason: 'offline' }),
+      action('12-17 14:50', 'ask_submit', { source: 'typed' }),
+      screen('12-17 14:50', 'askRecord', 'records'),
       error('12-17 14:49', 'flutter_error', 'records', RANGE),
       screen('12-17 14:48', 'records', 'playerDetail'),
       screen('12-17 14:48', 'playerDetail', 'records'),

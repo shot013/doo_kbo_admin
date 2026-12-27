@@ -102,7 +102,7 @@ function Params({ items }: { items: ParamItem[] }) {
       {items.map((it, i) => (
         <span key={it.key}>
           {i === 0 ? ' · ' : ', '}
-          {it.key}:{' '}
+          {it.label}:{' '}
           {it.full ? (
             <Tooltip title={it.full} trigger={['hover', 'click']}>
               <span style={{ textDecoration: 'underline dotted', cursor: 'help' }}>{it.text}</span>
