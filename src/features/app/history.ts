@@ -2,7 +2,7 @@
 // 화면 규칙의 원본은 디자인 예상도 figma-sample/install-history-workflow/design/README.md(KAN-133).
 import dayjs from 'dayjs';
 import { formatKst, KST } from '../../shared/format/format';
-import { actionLabel, errorLabel, screenLabel } from './display';
+import { actionLabel, errorLabel, paramLabel, screenLabel } from './display';
 import type { AppInstallEvent } from './types';
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -102,15 +102,19 @@ export function sessionMeta(g: SessionGroup): string {
 }
 
 export interface ParamItem {
+  /** 앱이 보낸 원본 이름. */
   key: string;
+  /** 화면에 보이는 이름. */
+  label: string;
   /** 화면에 보이는 값. 길면 줄인 값. */
   text: string;
   /** 줄였을 때만 있는 전체 값. */
   full?: string;
 }
 
-/** 함께 온 값을 "이름: 값" 목록으로. 긴 값은 줄이고 전체 값을 따로 준다. */
+/** 기록 name과 함께 온 값을 "이름: 값" 목록으로. 긴 값은 줄이고 전체 값을 따로 준다. */
 export function paramItems(
+  name: string | null,
   params: Record<string, unknown> | null,
   skip: string[] = [],
 ): ParamItem[] {
@@ -118,10 +122,11 @@ export function paramItems(
   return Object.entries(params)
     .filter(([k, v]) => !skip.includes(k) && v !== null && v !== undefined)
     .map(([key, v]) => {
-      const s = typeof v === 'string' ? v : JSON.stringify(v);
-      return s.length > PARAM_MAX
-        ? { key, text: `${s.slice(0, PARAM_MAX)}…`, full: s }
-        : { key, text: s };
+      const raw = typeof v === 'string' ? v : JSON.stringify(v);
+      const { label, text } = paramLabel(name, key, raw);
+      return text.length > PARAM_MAX
+        ? { key, label, text: `${text.slice(0, PARAM_MAX)}…`, full: text }
+        : { key, label, text };
     });
 }
 
@@ -142,11 +147,11 @@ export function eventLine(e: AppInstallEvent): EventLine {
     };
   }
   if (e.type === 'action')
-    return { main: actionLabel(e.name ?? '-'), params: paramItems(e.params) };
+    return { main: actionLabel(e.name ?? '-'), params: paramItems(e.name, e.params) };
   const where = e.route ? `${screenLabel(e.route)} 화면` : '화면 정보 없음';
   return {
     main: `${errorLabel(e.name ?? '-')} · ${where} · ${e.message ?? '-'}`,
-    params: paramItems(e.params, ERROR_PARAM_SKIP),
+    params: paramItems(e.name, e.params, ERROR_PARAM_SKIP),
   };
 }
 

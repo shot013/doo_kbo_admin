@@ -26,6 +26,7 @@ const SCREENS: ScreenStat[] = (
     ['records', 2380],
     ['myAttendance', 1045],
     ['standings', 690],
+    ['askRecord', 318],
     ['teamDetail', 212],
   ] as const
 ).map(([name, viewCount]) => ({ name, viewCount }));
@@ -33,9 +34,13 @@ const SCREENS: ScreenStat[] = (
 const ACTIONS: ActionStat[] = (
   [
     ['attendance_check', 412],
+    ['ask_submit', 96],
+    ['ask_answered', 88],
     ['favorite_team_set', 64],
     ['attendance_uncheck', 51],
+    ['ask_feedback', 14],
     ['favorite_team_clear', 9],
+    ['ask_failed', 8],
   ] as const
 ).map(([name, count]) => ({ name, count }));
 
