@@ -1,5 +1,5 @@
 // 3단계(KAN-45) 앱 지표 화면. 서버 명세는 지라 KAN-43 댓글 "앱 지표 API 명세 v1".
-// 사용자 목록·사용자 열·사용자 기록 창은 KAN-135(명세 KAN-134 댓글).
+// 사용자 목록·사용자 열·사용자 기록 창은 KAN-135(명세 KAN-134 댓글). AI 질문 탭은 ask/ (KAN-188).
 import {
   Alert,
   Card,
@@ -49,6 +49,7 @@ import {
   totalCount,
   type ShareItem,
 } from './display';
+import { AskTab } from './ask/AskTab';
 import type { OpenedHistory } from './history';
 import { InstallHistoryDrawer } from './InstallHistoryDrawer';
 import { InstallListCard, UserLink } from './InstallListCard';
@@ -474,12 +475,24 @@ export default function AppPage() {
     setPicked(error);
     setOpened({ installId, focusEventId: error.id });
   };
-  const tab = (node: ReactNode) => <div style={grid}>{node}</div>;
-  return (
+  // 탭 줄이 늘 같은 자리에 있게, 안내와 필터는 그것을 쓰는 탭 안쪽 맨 위에 둔다. 고른 값은 탭을 옮겨도 남는다.
+  const tab = (node: ReactNode) => (
     <div style={grid}>
       <FilterBar filter={filter} onChange={setFilter} />
+      {node}
+    </div>
+  );
+  const askTab = { key: 'ask', label: 'AI 질문', children: <AskTab /> };
+  return (
+    <div style={grid}>
       <Tabs
-        activeKey={pickTab(params.get('tab'), ['start', 'screen', 'action', 'errors'])}
+        activeKey={pickTab(params.get('tab'), [
+          'start',
+          'screen',
+          'action',
+          'errors',
+          ...(STAGE_ENABLED.askGrading ? ['ask'] : []),
+        ])}
         onChange={(k) => setParams(withTab(params, k))}
         items={[
           {
@@ -494,6 +507,7 @@ export default function AppPage() {
             label: '오류',
             children: tab(<ErrorTab filter={filter} picked={picked} onOpen={openFromError} />),
           },
+          ...(STAGE_ENABLED.askGrading ? [askTab] : []),
         ]}
       />
       {STAGE_ENABLED.installHistory && (

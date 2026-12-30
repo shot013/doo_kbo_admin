@@ -1,3 +1,4 @@
+import './ask/mock';
 import { registerMocks, type MockQuery } from '../../shared/api/mockRegistry';
 import { buckets, mockRange, paginate, wave } from '../../shared/api/mockUtils';
 import { ApiError } from '../../shared/api/client';
