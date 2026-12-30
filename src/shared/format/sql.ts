@@ -22,6 +22,8 @@ const TABLE_FEATURES: Record<string, string> = {
   server_error_logs: '서버 오류 기록',
   db_queries: 'DB 지표',
   db_query_metrics: 'DB 지표',
+  ask_record_questions: '기록 질문',
+  ask_record_grades: 'AI 질문 채점',
   scrape_source_health: '수집 상태',
 };
 

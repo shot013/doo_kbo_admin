@@ -19,6 +19,13 @@ describe('routeFeature', () => {
     expect(routeFeature('POST', '/ask-record/:answerId/feedback').name).toBe('기록 질문 답변 평가');
   });
 
+  it('AI 질문 채점 라우트에 이름이 있다', () => {
+    expect(routeFeature('GET', '/admin/ask-record/questions').name).toBe('앱 · AI 질문 목록');
+    expect(routeFeature('POST', '/admin/ask-record/questions/:id/grade').name).toBe(
+      '앱 · AI 질문 채점',
+    );
+  });
+
   it('주소가 같아도 메서드가 다르면 다른 이름이다', () => {
     expect(routeFeature('GET', '/admin/app-notices').name).toBe('앱 공지 · 목록');
     expect(routeFeature('POST', '/admin/app-notices').name).toBe('앱 공지 · 등록');
@@ -47,10 +54,10 @@ describe('routeFeature', () => {
 });
 
 describe('ROUTE_FEATURES', () => {
-  it('서버 컨트롤러 라우트 66개(앱 25, 지표 수집 1, 관리자 29, 운영 11)를 모두 담는다', () => {
+  it('서버 컨트롤러 라우트 71개(앱 25, 지표 수집 1, 관리자 34, 운영 11)를 모두 담는다', () => {
     const keys = Object.keys(ROUTE_FEATURES);
-    expect(keys).toHaveLength(66);
-    expect(keys.filter((k) => k.includes(' /admin')).length).toBe(29);
+    expect(keys).toHaveLength(71);
+    expect(keys.filter((k) => k.includes(' /admin')).length).toBe(34);
     expect(
       keys.filter((k) => k.includes(' /scrape/') || k.endsWith(' /scrape-source-health')).length,
     ).toBe(11);

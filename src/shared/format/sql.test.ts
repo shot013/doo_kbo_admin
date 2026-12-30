@@ -32,6 +32,13 @@ describe('queryFeature', () => {
     );
   });
 
+  it('기록 질문과 채점 표를 구분한다', () => {
+    expect(queryLabel('SELECT count(*) FROM ask_record_questions')).toBe('기록 질문 조회');
+    expect(queryLabel('INSERT INTO "ask_record_grades" ("grade") VALUES ($1)')).toBe(
+      'AI 질문 채점 추가',
+    );
+  });
+
   it('WITH 절은 본문 문장의 동사와 테이블을 본다', () => {
     expect(
       queryLabel(
