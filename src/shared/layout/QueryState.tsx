@@ -18,6 +18,7 @@ export function QueryState<T>({
   emptyText = '이 기간에는 데이터가 없어요.',
   emptyImage,
   errorText = '데이터를 불러오지 못했어요.',
+  errorHint,
   skeleton = <Skeleton active />,
   keepDataOnError = false,
   children,
@@ -29,6 +30,8 @@ export function QueryState<T>({
   emptyImage?: ReactNode;
   /** 오류 제목. 한 화면에 실패할 수 있는 자리가 여럿이면 어느 것인지 적는다. */
   errorText?: string;
+  /** 오류 이유 뒤에 덧붙일 안내(이 자리를 못 보면 무엇을 할 수 없는지). */
+  errorHint?: string;
   skeleton?: ReactNode;
   /**
    * 이미 받은 데이터가 있으면 오류여도 데이터를 그린다. 더 보기(다음 묶음) 실패를
@@ -48,6 +51,7 @@ export function QueryState<T>({
         description={
           <>
             {query.error?.message}
+            {errorHint && ` ${errorHint}`}
             {query.error instanceof ApiError && query.error.detail && (
               <Typography.Text type="secondary" style={{ display: 'block', fontSize: 12 }}>
                 {query.error.detail}
